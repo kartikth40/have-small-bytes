@@ -1,7 +1,16 @@
-import type { GlobalConfig } from 'payload'
+import type { GlobalAfterChangeHook, GlobalConfig } from 'payload'
 
 import { isEditor } from '../collections/access/isEditor'
 import { revalidateGlobalHook } from '../collections/hooks/revalidate'
+import { invalidateFeatures, SWITCH_DEFAULTS } from '../lib/features'
+
+/** Drops the in-memory feature switches so the new values apply on the next request. */
+const refreshFeatures: GlobalAfterChangeHook = ({ doc }) => {
+  invalidateFeatures()
+  return doc
+}
+
+const LIMIT_NOTE = 'Only takes effect while flags.env (or .env) allows it.'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
@@ -10,7 +19,7 @@ export const SiteSettings: GlobalConfig = {
     read: () => true,
     update: isEditor,
   },
-  hooks: { afterChange: [revalidateGlobalHook('site-settings')] },
+  hooks: { afterChange: [refreshFeatures, revalidateGlobalHook('site-settings')] },
   fields: [
     { name: 'siteTitle', type: 'text', required: true },
     { name: 'tagline', type: 'text' },
@@ -38,6 +47,56 @@ export const SiteSettings: GlobalConfig = {
           ],
         },
         { name: 'url', type: 'text', required: true },
+      ],
+    },
+    {
+      // Live feature switches (lib/features.ts). Each one is limited by the matching line in
+      // flags.env / .env: a switch can turn an allowed feature off and on, never beyond that.
+      name: 'features',
+      type: 'group',
+      label: 'Features',
+      admin: {
+        description:
+          'Turn site features on or off without a restart. Each switch only works while the matching flag in flags.env (or .env on the server) is true.',
+      },
+      fields: [
+        {
+          name: 'readers',
+          type: 'checkbox',
+          label: 'Reader accounts (sign up, sign in, profile)',
+          defaultValue: SWITCH_DEFAULTS.readers,
+          admin: { description: `Off also hides comments, likes and notifications. Flag: FEATURE_READERS. ${LIMIT_NOTE}` },
+        },
+        {
+          name: 'comments',
+          type: 'checkbox',
+          label: 'Comments',
+          defaultValue: SWITCH_DEFAULTS.comments,
+          admin: { description: `Flag: FEATURE_COMMENTS. ${LIMIT_NOTE}` },
+        },
+        {
+          name: 'likes',
+          type: 'checkbox',
+          label: 'Likes',
+          defaultValue: SWITCH_DEFAULTS.likes,
+          admin: { description: `Flag: FEATURE_LIKES. ${LIMIT_NOTE}` },
+        },
+        {
+          name: 'notifications',
+          type: 'checkbox',
+          label: 'Notifications',
+          defaultValue: SWITCH_DEFAULTS.notifications,
+          admin: { description: `Flag: FEATURE_NOTIFICATIONS. ${LIMIT_NOTE}` },
+        },
+        {
+          name: 'showDemoPosts',
+          type: 'checkbox',
+          label: 'Show demo posts',
+          defaultValue: SWITCH_DEFAULTS.showDemoPosts,
+          admin: {
+            description: `Posts marked "Demo" appear on the site (never in the RSS feed or sitemap). Flag: SHOW_DEMO_POSTS. ${LIMIT_NOTE}`,
+          },
+        },
       ],
     },
   ],

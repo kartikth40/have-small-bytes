@@ -49,7 +49,7 @@ if [ -d public ]; then
 fi
 
 # 2. Sources the Payload CLI needs to load the config, plus migrations.
-for item in payload.config.ts payload-types.ts tsconfig.json blocks collections globals jobs lib server components types migrations scripts; do
+for item in payload.config.ts payload-types.ts tsconfig.json flags.env blocks collections globals jobs lib server components types migrations scripts; do
   if [ -e "$item" ]; then
     rm -rf "$STAGE/$item"
     cp -R "$item" "$STAGE/$item"

@@ -9,7 +9,7 @@ import { Header } from '@/components/Header'
 import { Providers } from '@/components/Providers'
 import { ScrollToTop } from '@/components/ScrollToTop'
 import { BRAND } from '@/lib/brand'
-import { config } from '@/lib/config'
+import { getFeatures } from '@/lib/cal'
 import '@/styles/ui/tokens.css'
 import '@/styles/ui/base.scss'
 import '@/styles/ui/categories.scss'
@@ -57,7 +57,8 @@ const gaId = /^G-[A-Z0-9]+$/.test(process.env.NEXT_PUBLIC_GA_ID ?? '')
 // Data is still cached through lib/cal (unstable_cache with tags) and revalidated on publish.
 export const dynamic = 'force-dynamic'
 
-export default function FrontendLayout({ children }: { children: ReactNode }) {
+export default async function FrontendLayout({ children }: { children: ReactNode }) {
+  const features = await getFeatures()
   return (
     // suppressHydrationWarning: /theme-init.js sets data-theme and the `js` class before React hydrates.
     <html
@@ -74,7 +75,7 @@ export default function FrontendLayout({ children }: { children: ReactNode }) {
         <a className="skip-link" href="#main">
           Skip to main content
         </a>
-        <Providers readers={config.features.readers}>
+        <Providers readers={features.readers}>
           <ScrollToTop />
           <Header />
           <main id="main" tabIndex={-1}>

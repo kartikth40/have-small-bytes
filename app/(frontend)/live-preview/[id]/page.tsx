@@ -14,12 +14,17 @@ export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
 export const metadata: Metadata = {
+  title: 'Preview',
   robots: { index: false, follow: false },
 }
 
 type Props = { params: Promise<{ id: string }> }
 
-/** Live preview for the Admin_Panel iframe. Editor session required; anyone else gets 404. */
+/**
+ * Preview of the latest saved draft, opened in a new tab from the Posts "Preview" button.
+ * Editor session required; anyone else gets 404. LivePreviewRefresh reloads the page when the
+ * admin tab that opened it saves again.
+ */
 export default async function LivePreviewPage({ params }: Props) {
   const { id } = await params
 

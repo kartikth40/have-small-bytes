@@ -14,6 +14,7 @@ import 'server-only'
 import { revalidatePath, revalidateTag } from 'next/cache.js'
 
 import { getPublishedPostRef, toCommentView } from '@/lib/cal/comments'
+import { getFeatures } from '@/lib/cal/features'
 import type { CommentView } from '@/lib/cal/types'
 import { config } from '@/lib/config'
 import { Forbidden, HttpError } from '@/server/http'
@@ -107,7 +108,7 @@ export async function createComment(args: CreateCommentArgs): Promise<CommentVie
         postId: args.postId,
         commentId: id,
       })
-      await insertNotification(client, plan, config.features.notifications)
+      await insertNotification(client, plan, (await getFeatures()).notifications)
     }
     return readView(client, id)
   })

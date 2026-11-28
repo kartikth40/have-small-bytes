@@ -2,6 +2,7 @@
 // Load order (app/(frontend)/layout.tsx): tokens.css -> base.scss -> categories.scss -> toast.scss.
 
 @use 'sass:math';
+@use './accent-bar' as *;
 
 $bp-sm: 640px;
 $bp-md: 768px;
@@ -761,26 +762,29 @@ body:has([data-layout='home']) > footer {
 }
 
 .alert {
+  --alert-accent: var(--text-muted);
+
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--border-strong);
-  border-left: 3px solid var(--text-muted);
   border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--text);
   font-size: var(--text-base);
   line-height: var(--leading-base);
+  // Last, so no plain declaration follows the nested ::after (Sass mixed-declarations rule).
+  @include accent-bar(var(--alert-accent), $inset: 10px);
 }
 
 .alert--error {
-  border-left-color: var(--danger);
+  --alert-accent: var(--danger);
 }
 
 .alert--success {
-  border-left-color: var(--success);
+  --alert-accent: var(--success);
 }
 
 .alert--info {
-  border-left-color: var(--accent);
+  --alert-accent: var(--accent);
 }
 
 // ---- Surfaces and small elements ----

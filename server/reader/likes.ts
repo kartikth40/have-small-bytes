@@ -10,7 +10,7 @@
 import 'server-only'
 
 import { getPublishedPostRef } from '@/lib/cal/comments'
-import { config } from '@/lib/config'
+import { getFeatures } from '@/lib/cal/features'
 import { HttpError } from '@/server/http'
 
 import { getPool, insertNotification, planNotification, withTransaction } from './notifications'
@@ -40,7 +40,7 @@ export async function toggleLike(readerId: number | string, postId: number): Pro
         // The article's author is the Editor, not a Reader, so a like has no recipient and the plan is
         // null. The call stays so the rule (10.13) applies if articles ever get Reader authors.
         const plan = planNotification({ type: 'like', actorId: readerId, recipientId: null, postId })
-        await insertNotification(client, plan, config.features.notifications)
+        await insertNotification(client, plan, (await getFeatures()).notifications)
       }
     }
     const count = await client.query<{ count: number }>(COUNT_SQL, [postId])

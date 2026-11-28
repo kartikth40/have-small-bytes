@@ -6,6 +6,7 @@ import type {
 } from 'payload'
 
 import { hsbEditor } from '../blocks/lexical'
+import { config } from '../lib/config'
 import { lexicalToText } from '../lib/lexicalText'
 import { readingTime } from '../lib/readingTime'
 import { slugify, validateSlug, SLUG_MAX_LENGTH } from '../lib/slug'
@@ -152,7 +153,17 @@ const validateRelatedPosts = (
  */
 export const Posts: CollectionConfig = {
   slug: 'posts',
-  admin: { useAsTitle: 'title', defaultColumns: ['title', 'category', '_status', 'publishedAt'] },
+  admin: {
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'category', '_status', 'publishedAt'],
+    // "Preview" button in the edit view: opens the latest saved draft in a new tab, marked with a
+    // PREVIEW tag. The page requires the Editor session (app/(frontend)/live-preview/[id]/page.tsx).
+    // Save first: the preview shows what is saved (autosave runs every 2 s).
+    preview: (doc) =>
+      doc?.id === undefined || doc?.id === null
+        ? null
+        : `${config.siteUrl}/live-preview/${encodeURIComponent(String(doc.id))}`,
+  },
   access: {
     create: isEditor,
     read: publishedOnly,

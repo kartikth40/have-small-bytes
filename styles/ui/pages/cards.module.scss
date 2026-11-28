@@ -14,7 +14,9 @@
 
   // Neutral in every variant (no accent colour); underline on hover and focus only.
   a,
-  a:visited {
+  a:visited,
+  .titleLink,
+  .titleLink:visited {
     color: var(--text);
     text-decoration: none;
   }

@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+
 import { z } from 'zod'
 
 /**
@@ -278,9 +281,44 @@ function buildPhaseConfig(): Config {
   })
 }
 
+/** Keys `flags.env` may set. Anything else in that file is ignored, so it can never carry secrets. */
+export const FLAG_KEYS = [
+  'FEATURE_READERS',
+  'FEATURE_COMMENTS',
+  'FEATURE_LIKES',
+  'FEATURE_NOTIFICATIONS',
+  'SHOW_DEMO_POSTS',
+] as const
+
+/**
+ * Reads the committed, non-secret `flags.env` (FLAGS_FILE, default `<cwd>/flags.env`).
+ * Missing file: no flags. Only FLAG_KEYS are taken; quotes and inline comments are stripped.
+ */
+export function readFlagsFile(file = process.env.FLAGS_FILE || path.resolve(process.cwd(), 'flags.env')): Record<string, string> {
+  let text: string
+  try {
+    text = readFileSync(file, 'utf8')
+  } catch {
+    return {}
+  }
+  const allowed = new Set<string>(FLAG_KEYS)
+  const out: Record<string, string> = {}
+  for (const raw of text.split(/\r?\n/)) {
+    const m = /^\s*(?:export\s+)?([A-Z0-9_]+)\s*=\s*(.*)$/.exec(raw)
+    if (!m || !allowed.has(m[1]!)) continue
+    let value = m[2]!.replace(/\s+#.*$/, '').trim()
+    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+      value = value.slice(1, -1)
+    }
+    out[m[1]!] = value
+  }
+  return out
+}
+
 function loadFromProcessEnv(): Config {
   if (process.env.NEXT_PHASE === 'phase-production-build') return buildPhaseConfig()
-  const result = parseConfig(process.env)
+  // flags.env gives the defaults; a value in the real environment (.env, .env.local) wins.
+  const result = parseConfig({ ...readFlagsFile(), ...process.env })
   if (!result.success) {
     for (const line of result.errors) console.error(`[config] ${line}`)
     throw new ConfigError(result.errors)

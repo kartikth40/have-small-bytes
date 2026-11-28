@@ -3,7 +3,15 @@ import { notFound } from 'next/navigation'
 
 import { ArticleView } from '@/components/ArticleView'
 import { JsonLd } from '@/components/JsonLd'
-import { getAuthor, getComments, getPostBySlug, getPostStats, getRelatedPosts, getSiteSettings } from '@/lib/cal'
+import {
+  getAuthor,
+  getComments,
+  getFeatures,
+  getPostBySlug,
+  getPostStats,
+  getRelatedPosts,
+  getSiteSettings,
+} from '@/lib/cal'
 import { config } from '@/lib/config'
 import { blogPostingLd, breadcrumbLd } from '@/lib/jsonld'
 import { articleMetadata } from '@/lib/metadata'
@@ -32,11 +40,12 @@ export default async function PostPage({ params }: Props) {
   const post = await getPostBySlug(slug)
   if (!post) notFound()
 
-  const [stats, related, author, site] = await Promise.all([
+  const [stats, related, author, site, features] = await Promise.all([
     getPostStats(post.id),
     getRelatedPosts(post),
     getAuthor(),
     getSiteSettings(),
+    getFeatures(),
   ])
 
   const path = pathFor(post.slug)
@@ -75,9 +84,9 @@ export default async function PostPage({ params }: Props) {
         author={author}
         related={related}
         interactions={{
-          likes: config.features.likes,
+          likes: features.likes,
           share: true,
-          comments: config.features.comments
+          comments: features.comments
             ? { items: await getComments(post.id), maxLength: config.commentMaxLength }
             : undefined,
         }}

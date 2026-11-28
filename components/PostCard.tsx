@@ -61,9 +61,13 @@ export function PostCard({ post, stats, eager = false, headingLevel = 2, variant
   // Every card has an image: the cover, or the category's placeholder (also used if the cover fails to load).
   const fallbackSrc = coverPlaceholderSrc(cat?.color)
   const cover = post.cover ? { ...post.cover, decorative: true } : coverPlaceholder(cat?.color)
+  // The class keeps the global `a:not([class])` accent colour off card titles (they stay --text,
+  // visited or not, whatever the stylesheet order).
   const title = (
     <Heading className={styles.title}>
-      <Link href={href}>{post.title}</Link>
+      <Link href={href} className={styles.titleLink}>
+        {post.title}
+      </Link>
     </Heading>
   )
 

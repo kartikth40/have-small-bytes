@@ -3,6 +3,8 @@
 // Labels (callout, key takeaways, code language and file name) are drawn with CSS `attr()` so the
 // HTML text equals the stored text (3.13).
 
+@use './ui/accent-bar' as *;
+
 .rt {
   --rt-link-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7'/%3E%3C/svg%3E");
 
@@ -145,7 +147,7 @@
     margin-inline: 0;
     padding: 0.1em 0 0.1em 1.1em;
     color: var(--text-muted);
-    border-left: 2px solid var(--border-strong);
+    @include accent-bar(var(--border-strong), $inset: 0.35em, $width: 2px, $offset: 0);
 
     > * + * {
       margin-top: 0.8em;
@@ -273,7 +275,7 @@
 .rt-callout {
   --callout-accent: var(--text-muted);
 
-  border-left: 3px solid var(--callout-accent);
+  @include accent-bar(var(--callout-accent), $inset: 14px);
 
   &--note {
     --callout-accent: var(--accent);

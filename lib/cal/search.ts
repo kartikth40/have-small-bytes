@@ -11,14 +11,10 @@
  */
 import 'server-only'
 
-import { config } from '../config'
-
 import { findCardRowsByIds, PAGE_SIZE, safePage } from './cards'
+import { getFeatures } from './features'
 import { getSql } from './sql'
 import type { Page, PostCard } from './types'
-
-// Demo articles follow SHOW_DEMO_POSTS like every other public read (raw SQL skips access rules).
-const DEMO_FILTER = config.showDemoPosts ? '' : ' AND p.demo IS NOT TRUE'
 
 export const SEARCH_MAX_LENGTH = 200
 
@@ -29,26 +25,29 @@ export function normaliseQuery(raw: string): string {
   return chars.length > SEARCH_MAX_LENGTH ? chars.slice(0, SEARCH_MAX_LENGTH).join('').trim() : trimmed
 }
 
-const SEARCH_SQL = `SELECT p.id AS id, ts_rank_cd(p.search_tsv, q) AS rank
+// Raw SQL skips access rules, so demo articles are filtered here like in every other public read.
+const demoFilter = (showDemoPosts: boolean) => (showDemoPosts ? '' : ' AND p.demo IS NOT TRUE')
+
+const searchSql = (showDemoPosts: boolean) => `SELECT p.id AS id, ts_rank_cd(p.search_tsv, q) AS rank
 FROM posts p, websearch_to_tsquery('english', $1) AS q
-WHERE p._status = 'published' AND p.search_tsv @@ q${DEMO_FILTER}
+WHERE p._status = 'published' AND p.search_tsv @@ q${demoFilter(showDemoPosts)}
 ORDER BY rank DESC, p.published_at DESC NULLS LAST, p.id DESC
 LIMIT ${PAGE_SIZE} OFFSET $2`
 
-const COUNT_SQL = `SELECT count(*)::int AS total
+const countSql = (showDemoPosts: boolean) => `SELECT count(*)::int AS total
 FROM posts p, websearch_to_tsquery('english', $1) AS q
-WHERE p._status = 'published' AND p.search_tsv @@ q${DEMO_FILTER}`
+WHERE p._status = 'published' AND p.search_tsv @@ q${demoFilter(showDemoPosts)}`
 
 export async function searchPosts(q: string, page: number): Promise<Page<PostCard>> {
   const safe = safePage(page)
   const query = normaliseQuery(q)
   if (query === '') return { items: [], page: safe, totalPages: 1, totalDocs: 0 }
 
-  const sql = await getSql()
+  const [sql, { showDemoPosts }] = await Promise.all([getSql(), getFeatures()])
   const offset = (safe - 1) * PAGE_SIZE
   const [idRows, countRows] = await Promise.all([
-    sql.query<{ id: number | string }>(SEARCH_SQL, [query, offset]),
-    sql.query<{ total: number }>(COUNT_SQL, [query]),
+    sql.query<{ id: number | string }>(searchSql(showDemoPosts), [query, offset]),
+    sql.query<{ total: number }>(countSql(showDemoPosts), [query]),
   ])
 
   const totalDocs = countRows.rows[0]?.total ?? 0

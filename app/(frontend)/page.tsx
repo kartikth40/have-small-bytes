@@ -50,18 +50,20 @@ export default async function HomePage() {
         <header className={styles.intro}>
           <h1 className="page-title">{BRAND.tagline}</h1>
           <p className="page-lede">{settings.tagline ?? BRAND.description}</p>
-          {/* Topic pills only below 1024 px; wider screens show the side panel instead. */}
+          {/* One compact, sideways-scrolling line of topics below 1024 px; wider screens show the side panel. */}
           {tree.length > 0 ? (
-            <ul className={styles.topics} aria-label="Topics">
-              {tree.map((cat) => (
-                <li key={cat.id}>
-                  <Link href={`/category/${cat.slug}`} className="pill">
-                    <CategoryDot color={cat.color} slug={cat.slug} icon={cat.icon} />
-                    {cat.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <nav className={styles.topics} aria-label="Topics">
+              <ul>
+                {tree.map((cat) => (
+                  <li key={cat.id}>
+                    <Link href={`/category/${cat.slug}`} className={styles.topicItem} title={cat.name}>
+                      <CategoryDot color={cat.color} slug={cat.slug} icon={cat.icon} size={12} />
+                      {cat.shortName ?? cat.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           ) : null}
         </header>
 

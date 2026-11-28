@@ -10,6 +10,7 @@ import 'server-only'
 import { NextResponse } from 'next/server'
 import type { z } from 'zod'
 
+import { getFeatures } from '@/lib/cal'
 import { config } from '@/lib/config'
 import { getClientIp } from '@/lib/rateLimit/clientIp'
 import { checkPolicy, type PolicyName } from '@/lib/rateLimit/policies'
@@ -158,7 +159,8 @@ export function handle<S extends z.ZodType | undefined = undefined>(
 
   return async function routeHandler(request: Request): Promise<Response> {
     try {
-      if (routeConfig.feature && !config.features[routeConfig.feature]) {
+      // Live switches: flags.env / .env limit AND Site settings -> Features (lib/features.ts).
+      if (routeConfig.feature && !(await getFeatures())[routeConfig.feature]) {
         return jsonResponse({ error: 'not found' }, 404)
       }
 

@@ -8,6 +8,7 @@ import 'server-only'
 import type { AuthOptions } from 'next-auth'
 import CredentialsProvider from 'next-auth/providers/credentials'
 
+import { getFeatures } from '@/lib/cal'
 import { config } from '@/lib/config'
 import { getClientIp } from '@/lib/rateLimit/clientIp'
 import { authenticateReader } from '@/server/reader/signIn'
@@ -33,7 +34,7 @@ export const authOptions: AuthOptions = {
         password: { label: 'Password', type: 'password' },
       },
       async authorize(credentials, req) {
-        if (!config.features.readers) return null
+        if (!(await getFeatures()).readers) return null
         const parsed = signInSchema.safeParse({ email: credentials?.email, password: credentials?.password })
         if (!parsed.success) return null
 

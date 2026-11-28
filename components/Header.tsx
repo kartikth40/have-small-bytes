@@ -1,8 +1,7 @@
 import Link from 'next/link'
 import { Suspense } from 'react'
-import { getCategoryTree, type CategoryNode } from '@/lib/cal'
+import { getCategoryTree, getFeatures, type CategoryNode } from '@/lib/cal'
 import { BRAND } from '@/lib/brand'
-import { config } from '@/lib/config'
 import styles from '@/styles/ui/header.module.scss'
 import { HeaderEffects } from './HeaderEffects'
 import { ReaderMenu } from './ReaderMenu'
@@ -21,6 +20,7 @@ import type { NavCategory } from './nav/TopicsList'
  * nav components as plain data.
  */
 export async function Header() {
+  const features = await getFeatures()
   let tree: CategoryNode[] = []
   try {
     tree = await getCategoryTree()
@@ -61,7 +61,7 @@ export async function Header() {
             <HeaderSearchWithQuery />
           </Suspense>
           <ThemeToggle />
-          {config.features.readers ? <ReaderMenu notifications={config.features.notifications} /> : null}
+          {features.readers ? <ReaderMenu notifications={features.notifications} /> : null}
           <MobileNav categories={categories} />
         </div>
       </div>

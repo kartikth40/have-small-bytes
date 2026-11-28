@@ -91,7 +91,8 @@ export function ArticleView({ post, draft = false, stats, author, related, inter
       <div className={styles.main}>
         {draft ? (
           <p className={styles.draftBanner} role="status">
-            Draft preview. This is not the published article.
+            <span className={styles.previewTag}>Preview</span>
+            Latest saved draft. This is not the published article; readers cannot see this page.
           </p>
         ) : null}
 

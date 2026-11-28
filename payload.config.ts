@@ -98,14 +98,8 @@ export default buildConfig({
         dashboard: { Component: '/components/admin/Dashboard' },
       },
     },
-    // Live preview iframe (Requirement 4.10). Returns null until the post has an id (first save).
-    livePreview: {
-      collections: ['posts'],
-      url: ({ data }) =>
-        data?.id === undefined || data?.id === null
-          ? null
-          : `${config.siteUrl}/live-preview/${encodeURIComponent(String(data.id))}`,
-    },
+    // Preview (Requirement 4.10): no side-panel iframe. Posts have a "Preview" button that opens
+    // the latest saved draft in a new tab (collections/Posts.ts `admin.preview`).
   },
   // `schedulePublish` (Posts drafts) is added to `jobs.tasks` by Payload during sanitisation.
   // The REST endpoints GET /api/payload-jobs/handle-schedules and /api/payload-jobs/run accept only

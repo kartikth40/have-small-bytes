@@ -1,5 +1,8 @@
 // Article page: a left-aligned reading column (up to 880 px) and a 200 px right rail (table of
 // contents and actions) from 1024 px. Text and block styles of the body live in styles/rich-text.scss.
+
+@use '../accent-bar' as *;
+
 .layout {
   width: 100%;
   max-width: var(--page-max);
@@ -127,14 +130,32 @@
 // ---------------------------------------------------------------- Header
 
 .draftBanner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
   margin: 0 0 var(--space-6);
   padding: var(--space-3) var(--space-4);
-  font-size: var(--text-base);
-  color: var(--text);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--warning);
   border-radius: var(--radius-md);
+  @include accent-bar(var(--warning), $inset: 10px);
+}
+
+// "PREVIEW" tag in the draft preview banner.
+.previewTag {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--warning);
+  color: #1a1206;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 18px;
+  text-transform: uppercase;
 }
 
 // Demo / sample article notice (Posts `demo` checkbox).
@@ -146,8 +167,8 @@
   color: var(--text-muted);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
   border-radius: var(--radius-md);
+  @include accent-bar(var(--accent), $inset: 10px);
 
   strong {
     color: var(--text);

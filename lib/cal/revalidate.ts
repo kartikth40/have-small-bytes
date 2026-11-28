@@ -169,7 +169,11 @@ export function planRevalidation(
     case 'redirects':
       return { paths: [], tags: ['redirects'] }
     case 'site-settings':
-      return { paths: [{ path: '/' }, { path: '/feed.xml' }], tags: ['site-settings', 'home', 'feed'] }
+      // `posts` and `sitemap` too: the feature switches (show demo posts) change which articles are public.
+      return {
+        paths: [{ path: '/' }, { path: '/feed.xml' }],
+        tags: ['site-settings', 'home', 'feed', 'posts', 'sitemap', 'categories', 'tags'],
+      }
     case 'home-curation':
       return { paths: [{ path: '/' }], tags: ['home'] }
   }

@@ -1,0 +1,24 @@
+// Short accent bar on the left edge of a box: rounded, inset from the top and bottom, so it
+// floats in the middle of the edge instead of running the full height (callouts, banners,
+// alerts, blockquotes). Uses ::after, so ::before stays free for labels.
+//
+//   @use '../ui/accent-bar' as *;      (path relative to the including file)
+//   .box { @include accent-bar(var(--accent)); }
+//
+// $offset: horizontal position of the bar's left edge. The default (-2px) centres a 3 px bar on
+// a 1 px border; use 0 for elements without a border (blockquote).
+@mixin accent-bar($color, $inset: 12px, $width: 3px, $offset: -2px) {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: $inset;
+    bottom: $inset;
+    left: $offset;
+    width: $width;
+    border-radius: $width;
+    background: $color;
+    pointer-events: none;
+  }
+}

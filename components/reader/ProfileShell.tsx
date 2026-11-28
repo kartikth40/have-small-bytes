@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { config } from '@/lib/config'
+import { getFeatures } from '@/lib/cal'
 import styles from '@/styles/ui/pages/profile.module.scss'
 
 import { SideMenu, type ProfileSection } from './SideMenu'
@@ -18,7 +18,7 @@ const HEADINGS: Record<ProfileSection, { title: string; description: string }> =
  * Server component: settings layout with the sidebar (a tab row on mobile) and the content panel.
  * It renders the page's single h1 and description; sections render their own h2.
  */
-export function ProfileShell({
+export async function ProfileShell({
   active,
   displayName,
   avatarId,
@@ -30,10 +30,11 @@ export function ProfileShell({
   children: ReactNode
 }) {
   const { title, description } = HEADINGS[active]
+  const { notifications } = await getFeatures()
   return (
     <div className="page">
       <div className={styles.layout}>
-        <SideMenu active={active} notifications={config.features.notifications} displayName={displayName} avatarId={avatarId} />
+        <SideMenu active={active} notifications={notifications} displayName={displayName} avatarId={avatarId} />
         <div className={styles.content}>
           <header className={styles.pageHeader}>
             <h1 className={`page-title ${styles.pageTitle}`}>{title}</h1>

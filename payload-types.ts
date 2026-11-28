@@ -931,6 +931,31 @@ export interface SiteSetting {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Turn site features on or off without a restart. Each switch only works while the matching flag in flags.env (or .env on the server) is true.
+   */
+  features?: {
+    /**
+     * Off also hides comments, likes and notifications. Flag: FEATURE_READERS. Only takes effect while flags.env (or .env) allows it.
+     */
+    readers?: boolean | null;
+    /**
+     * Flag: FEATURE_COMMENTS. Only takes effect while flags.env (or .env) allows it.
+     */
+    comments?: boolean | null;
+    /**
+     * Flag: FEATURE_LIKES. Only takes effect while flags.env (or .env) allows it.
+     */
+    likes?: boolean | null;
+    /**
+     * Flag: FEATURE_NOTIFICATIONS. Only takes effect while flags.env (or .env) allows it.
+     */
+    notifications?: boolean | null;
+    /**
+     * Posts marked "Demo" appear on the site (never in the RSS feed or sitemap). Flag: SHOW_DEMO_POSTS. Only takes effect while flags.env (or .env) allows it.
+     */
+    showDemoPosts?: boolean | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -983,6 +1008,15 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         platform?: T;
         url?: T;
         id?: T;
+      };
+  features?:
+    | T
+    | {
+        readers?: T;
+        comments?: T;
+        likes?: T;
+        notifications?: T;
+        showDemoPosts?: T;
       };
   updatedAt?: T;
   createdAt?: T;

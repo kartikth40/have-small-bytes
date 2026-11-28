@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
 import { authOptions } from '@/lib/auth/authOptions'
-import { config } from '@/lib/config'
+import { getFeatures } from '@/lib/cal'
 import { getClientIp } from '@/lib/rateLimit/clientIp'
 import { checkPolicy } from '@/lib/rateLimit/policies'
 
@@ -19,13 +19,13 @@ function isCredentialsCallback(request: Request): boolean {
 }
 
 export async function GET(request: NextRequest, context: RouteContext): Promise<Response> {
-  if (!config.features.readers) return NextResponse.json({ error: 'not found' }, { status: 404 })
+  if (!(await getFeatures()).readers) return NextResponse.json({ error: 'not found' }, { status: 404 })
   return handler(request, context)
 }
 
 /** Applies the `login` (IP) policy to the credentials callback before NextAuth sees the request. */
 export async function POST(request: NextRequest, context: RouteContext): Promise<Response> {
-  if (!config.features.readers) return NextResponse.json({ error: 'not found' }, { status: 404 })
+  if (!(await getFeatures()).readers) return NextResponse.json({ error: 'not found' }, { status: 404 })
 
   if (isCredentialsCallback(request)) {
     const result = await checkPolicy('login', getClientIp(request.headers))
