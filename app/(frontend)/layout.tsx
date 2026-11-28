@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
 import { Geist, Geist_Mono, Inter } from 'next/font/google'
-import Script from 'next/script'
 import type { ReactNode } from 'react'
+import { cookies } from 'next/headers'
 import { BackToTopButton } from '@/components/BackToTopButton'
+import { Analytics } from '@/components/Analytics'
 import { ClientToastContainer } from '@/components/ClientToastContainer'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
@@ -59,6 +60,8 @@ export const dynamic = 'force-dynamic'
 
 export default async function FrontendLayout({ children }: { children: ReactNode }) {
   const features = await getFeatures()
+  // Your own browsing (signed in to the admin: Payload session cookie) is left out of Analytics.
+  const trackVisitor = gaId !== undefined && !(await cookies()).has('payload-token')
   return (
     // suppressHydrationWarning: /theme-init.js sets data-theme and the `js` class before React hydrates.
     <html
@@ -83,16 +86,10 @@ export default async function FrontendLayout({ children }: { children: ReactNode
           </main>
           <BackToTopButton />
           <ClientToastContainer />
+          {/* Inside Providers so it can read the session (signed_in, pseudonymous user_id). */}
+          {trackVisitor && gaId ? <Analytics gaId={gaId} readers={features.readers} /> : null}
         </Providers>
         <Footer />
-        {gaId ? (
-          <>
-            <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" />
-            <Script id="ga-init" strategy="afterInteractive">
-              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');`}
-            </Script>
-          </>
-        ) : null}
       </body>
     </html>
   )

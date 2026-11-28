@@ -7,7 +7,7 @@ export type ApiResult<T> = { ok: true; data: T } | { ok: false; status: number; 
 type ErrorBody = { error?: unknown; errors?: unknown }
 
 function messageFor(status: number, body: ErrorBody | null, retryAfter: string | null): string {
-  if (status === 400 && body && Array.isArray(body.errors)) {
+  if ((status === 400 || status === 409) && body && Array.isArray(body.errors)) {
     const reasons = body.errors
       .map((e) => (e && typeof e === 'object' && 'reason' in e ? String((e as { reason: unknown }).reason) : ''))
       .filter((r) => r !== '')

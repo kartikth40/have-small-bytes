@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 
 import { apiRequest } from './comments/api'
+import { track as trackEvent } from '@/lib/analytics'
 
 export type ShareButtonProps = {
   postId: string
@@ -92,6 +93,7 @@ export function ShareButton({ postId, title, initialCount = 0 }: ShareButtonProp
     void apiRequest('POST', '/api/shares', { postId }).then((result) => {
       if (!result.ok) return
       markShared(postId, channel)
+      trackEvent({ name: 'share', params: { item_id: postId, method: channel, content_type: 'article' } })
       setCount((n) => n + 1)
       window.dispatchEvent(new CustomEvent(SYNC_EVENT, { detail: { postId, source: instanceId } }))
     })

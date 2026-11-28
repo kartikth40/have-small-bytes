@@ -3,7 +3,7 @@
 // no JavaScript. Imported after react-toastify/dist/ReactToastify.css. Icons and the close button
 // are custom (components/ClientToastContainer.tsx).
 //
-// Look: a compact card with a thin coloured stripe on the left, the icon in a tinted circle, a
+// Look: a compact card with a short accent bar on the left border, the icon in a tinted circle, a
 // small ghost close button and a 2 px progress line with no track.
 
 .Toastify {
@@ -18,7 +18,8 @@
   --toastify-color-progress-light: var(--accent);
   --toastify-color-progress-dark: var(--accent);
   --toastify-color-progress-bgo: 0;
-  --toastify-toast-width: 360px;
+  // Each toast is as wide as its text (container is fit-content and right-aligned by react-toastify).
+  --toastify-toast-width: fit-content;
   --toastify-toast-min-height: 0px;
   --toastify-toast-padding: 0px;
   --toastify-toast-bd-radius: var(--radius-md);
@@ -48,10 +49,14 @@
     display: flex;
     align-items: center;
     gap: var(--space-3);
+    width: fit-content;
+    min-width: 0;
+    max-width: min(440px, calc(100vw - 2 * var(--space-4)));
     min-height: 0;
     margin-bottom: var(--space-2);
     padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4);
-    overflow: hidden;
+    // Visible so the accent bar can sit on the border; the progress line clips itself.
+    overflow: visible;
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     background: var(--surface-2);
@@ -61,13 +66,18 @@
     font-size: var(--text-sm);
     line-height: var(--leading-sm);
 
-    // Left stripe in the type colour.
+    // Short accent bar centred on the left border, inset from the top and bottom (same look as
+    // the callouts, styles/ui/_accent-bar.scss), in the type colour.
     &::before {
       content: '';
       position: absolute;
-      inset: 0 auto 0 0;
-      width: 3px;
+      top: 12px;
+      bottom: 12px;
+      left: -2.5px;
+      width: 4px;
+      border-radius: 4px;
       background: var(--toast-tone);
+      pointer-events: none;
     }
   }
 
@@ -83,20 +93,29 @@
     margin-inline-end: 0;
   }
 
-  .Toastify__toast a {
-    color: var(--accent);
+  // Links take the toast's colour (warning: amber, error: red, success: green, info: accent).
+  .Toastify__toast a,
+  .Toastify__toast a:visited {
+    color: var(--toast-tone);
     font-weight: 600;
     text-decoration: underline;
-    text-underline-offset: 2px;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
 
-    &:hover {
-      color: var(--accent-hover);
+    &:hover,
+    &:focus-visible {
+      color: color-mix(in srgb, var(--toast-tone) 80%, var(--text));
+      text-decoration-thickness: 2px;
     }
   }
 
+  // Inset from the rounded corners (the toast does not clip, see overflow above).
   .Toastify__progress-bar--wrp {
+    left: var(--space-3);
+    right: var(--space-3);
+    width: auto;
     height: 2px;
-    border-radius: 0;
+    border-radius: 2px;
   }
 
   .Toastify__progress-bar {
@@ -148,15 +167,23 @@
   }
 }
 
+// Phones: react-toastify stretches toasts to the full width here; keep them content-sized and
+// right-aligned instead.
 @media (max-width: 480px) {
   .Toastify .Toastify__toast-container {
-    width: 100vw;
-    left: 0;
-    right: 0;
-    padding: 0 var(--space-3) var(--space-3);
+    left: auto;
+    right: var(--space-3);
+    bottom: var(--space-3);
+    width: fit-content;
+    max-width: calc(100vw - 2 * var(--space-3));
+    padding: 0;
+    align-items: flex-end;
   }
 
   .Toastify .Toastify__toast {
+    --toastify-toast-width: fit-content;
+    width: fit-content;
+    max-width: calc(100vw - 2 * var(--space-3));
     margin-bottom: var(--space-2);
     border-radius: var(--radius-md);
   }

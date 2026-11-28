@@ -1,6 +1,6 @@
 import { checkPolicy, getPolicy, type PolicyName } from '@/lib/rateLimit/policies'
 import { handle, HttpError, type Limiter } from '@/server/http'
-import { getLikeState, toggleLike } from '@/server/reader/likes'
+import { getLikeState, getLikeStates, toggleLike } from '@/server/reader/likes'
 import { getReaderSession } from '@/server/reader/session'
 import { likesQuerySchema, likeToggleSchema } from '@/server/schemas'
 
@@ -31,8 +31,16 @@ export const POST = handle(
   },
 )
 
-/** GET /api/likes?postId=n: count and whether the signed-in Reader (if any) likes the article. */
+/**
+ * GET /api/likes?postId=n: `{ liked, count }` for one article.
+ * GET /api/likes?ids=1,2,3: `{ items: { [postId]: { liked, count } } }` for the post cards of a page.
+ * `liked` is false for signed-out visitors.
+ */
 export const GET = handle(
   { feature: 'likes', getSession: getReaderSession, schema: likesQuerySchema },
-  async ({ session, input }) => ({ body: await getLikeState(input.postId, session?.readerId ?? null) }),
+  async ({ session, input }) => {
+    const readerId = session?.readerId ?? null
+    if (input.ids !== undefined) return { body: { items: await getLikeStates(input.ids, readerId) } }
+    return { body: await getLikeState(input.postId as number, readerId) }
+  },
 )

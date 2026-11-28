@@ -8,6 +8,8 @@ declare module 'next-auth' {
   interface Session {
     readerId?: number
     avatarId?: string | null
+    /** Pseudonymous Google Analytics user_id (lib/auth/authOptions.ts). */
+    analyticsId?: string
   }
 }
 

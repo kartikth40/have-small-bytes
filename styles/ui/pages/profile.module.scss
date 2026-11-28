@@ -518,3 +518,95 @@
 .confirmBox p {
   margin: 0;
 }
+
+// ---- "About you" (components/reader/ProfileDetailsForm.tsx) ----
+
+// Pronouns and location side by side; stacked on phones.
+.fieldPair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--space-4);
+
+  @media (max-width: 560px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.socialGroup {
+  gap: var(--space-3);
+}
+
+// Label column + input with the platform prefix; the label moves above the input on phones.
+.socialRow {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+
+  @media (max-width: 560px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.socialLabel {
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.socialError {
+  grid-column: 1 / -1;
+
+  @media (min-width: 561px) {
+    grid-column: 2;
+  }
+}
+
+// "github.com/" shown inside the field, before the username.
+.prefixInput {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  transition: border-color var(--dur-fast) var(--ease);
+
+  &:hover {
+    border-color: var(--text-muted);
+  }
+
+  &:focus-within {
+    border-color: var(--accent);
+  }
+
+  &:has(input[aria-invalid='true']) {
+    border-color: var(--danger);
+  }
+
+  :global(.input) {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    background: transparent;
+    padding-left: 2px;
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+}
+
+.prefix {
+  display: flex;
+  align-items: center;
+  flex: none;
+  max-width: 50%;
+  overflow: hidden;
+  padding-left: var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

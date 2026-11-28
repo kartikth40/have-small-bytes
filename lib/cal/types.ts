@@ -9,6 +9,7 @@ import 'server-only'
 
 import type { CategoryColor } from '../categoryColors'
 import type { CategoryIconName } from '../categoryIcons'
+import type { PublicProfile } from '../readerProfile'
 
 export type Page<T> = { items: T[]; page: number; totalPages: number; totalDocs: number }
 
@@ -93,7 +94,8 @@ export type CommentView = {
   editedAt: string | null
   deleted: boolean
   /** `isAuthor`: the Editor marked this Reader as the blog author (public "Author" badge). */
-  author: { displayName: string; avatarId: string | null; isAuthor: boolean }
+  /** `profile`: public hover-card data (lib/readerProfile.ts); null for deleted comments and accounts. */
+  author: { displayName: string; avatarId: string | null; isAuthor: boolean; profile: PublicProfile | null }
 }
 
 export type CategoryDetail = {
@@ -112,7 +114,8 @@ export type HomeView = {
   sections: { category: CategoryView; posts: PostCard[] }[]
 }
 
-export type PostStatsView = { views: number; shares: number; likes: number }
+/** `comments` excludes deleted placeholders. */
+export type PostStatsView = { views: number; shares: number; likes: number; comments: number }
 
 export type SiteSettingsView = {
   siteTitle: string

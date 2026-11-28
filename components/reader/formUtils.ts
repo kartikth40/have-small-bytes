@@ -62,7 +62,8 @@ export async function sendJson<T = unknown>(
 
   const fieldErrors: FieldErrors = {}
   let message: string | undefined
-  if (status === 400 && data && typeof data === 'object') {
+  // 400 (validation) and 409 (taken username) can name the failing fields.
+  if ((status === 400 || status === 409) && data && typeof data === 'object') {
     const record = data as { errors?: unknown; error?: unknown }
     if (Array.isArray(record.errors)) {
       for (const entry of record.errors) {

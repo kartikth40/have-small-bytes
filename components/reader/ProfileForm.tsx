@@ -11,6 +11,7 @@ import { Field, FormMessage } from './Field'
 import { ProfilePicModal } from './ProfilePicModal'
 import { sendJson, type FieldErrors } from './formUtils'
 import { useFocusFirstError } from './useFocusFirstError'
+import { usernameStatusText, useUsernameCheck } from './useUsernameCheck'
 
 type Saved = { displayName: string; avatarId: string }
 
@@ -29,6 +30,8 @@ export function ProfileForm({ displayName, avatarId }: { displayName: string; av
   const shownMessage = message ?? errors.avatarId
   useFocusFirstError(formRef, errors, shownMessage)
 
+  // Live check against other Readers; the saved name is always fine.
+  const nameText = usernameStatusText(useUsernameCheck(name, saved.displayName))
   const nameChanged = name !== saved.displayName
   const avatarChanged = avatar !== saved.avatarId && avatar !== ''
   const unchanged = !nameChanged && !avatarChanged
@@ -40,6 +43,10 @@ export function ProfileForm({ displayName, avatarId }: { displayName: string; av
     setMessage(undefined)
     if (!trimmed) {
       setErrors({ displayName: 'Enter a username.' })
+      return
+    }
+    if (nameChanged && nameText.error) {
+      setErrors({ displayName: nameText.error })
       return
     }
     setErrors({})
@@ -110,8 +117,8 @@ export function ProfileForm({ displayName, avatarId }: { displayName: string; av
           value={name}
           onChange={(event) => setName(event.target.value)}
           required
-          error={errors.displayName}
-          hint="2 to 50 characters."
+          error={errors.displayName ?? nameText.error}
+          hint={nameText.hint ?? '2 to 50 characters. Must be unique.'}
         />
       </div>
       <div className={styles.sectionFooter}>

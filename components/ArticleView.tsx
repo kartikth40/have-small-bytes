@@ -186,7 +186,7 @@ export function ArticleView({ post, draft = false, stats, author, related, inter
           </div>
         ) : null}
 
-        {showInteractions ? <ViewTracker postId={post.id} /> : null}
+        {showInteractions ? <ViewTracker postId={post.id} readingTime={post.readingTime} /> : null}
 
         {interactions?.comments && showInteractions ? (
           <section id="comments" className={styles.comments} aria-label="Comments">

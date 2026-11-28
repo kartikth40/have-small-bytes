@@ -6,6 +6,7 @@ import styles from '@/styles/ui/pages/comments.module.scss'
 
 import { Avatar } from './Avatar'
 import { CommentForm } from './CommentForm'
+import { ProfileHover } from './ProfileHover'
 import { timeAgo } from './timeAgo'
 import type { CommentData as CommentView } from './types'
 
@@ -95,11 +96,24 @@ function Single({ comment, isOwn, maxLength, onEdit, onDelete, isReply, hasRepli
   return (
     <div id={`comment-${comment.id}`} className={styles.item}>
       <div className={styles.itemAvatar}>
-        <Avatar avatarId={comment.author.avatarId} name={comment.author.displayName} size={24} />
+        {comment.author.profile ? (
+          // Same card as the name; skipped by Tab and screen readers (the name is the accessible trigger).
+          <ProfileHover author={comment.author} redundant>
+            <Avatar avatarId={comment.author.avatarId} name={comment.author.displayName} size={24} />
+          </ProfileHover>
+        ) : (
+          <Avatar avatarId={comment.author.avatarId} name={comment.author.displayName} size={24} />
+        )}
       </div>
       <div className={styles.itemMain}>
         <div className={styles.meta}>
-          <span className={styles.name}>{comment.author.displayName}</span>
+          {comment.author.profile ? (
+            <ProfileHover author={comment.author} label={`${comment.author.displayName}, show profile`}>
+              <span className={styles.name}>{comment.author.displayName}</span>
+            </ProfileHover>
+          ) : (
+            <span className={styles.name}>{comment.author.displayName}</span>
+          )}
           {comment.author.isAuthor ? (
             <span className={styles.authorBadge} title="Author of this blog">
               Author

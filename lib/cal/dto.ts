@@ -214,7 +214,7 @@ export function toCommentView(input: CommentInput): CommentView {
     createdAt: toIso(input.createdAt) ?? '',
   }
   if (toIso(input.deletedAt) !== null) {
-    return { ...base, body: '', editedAt: null, deleted: true, author: { displayName: 'Deleted', avatarId: null, isAuthor: false } }
+    return { ...base, body: '', editedAt: null, deleted: true, author: { displayName: 'Deleted', avatarId: null, isAuthor: false, profile: null } }
   }
   return {
     ...base,
@@ -225,6 +225,8 @@ export function toCommentView(input: CommentInput): CommentView {
       displayName: reader?.displayName ?? 'Deleted reader',
       avatarId: reader?.avatarId ?? null,
       isAuthor: reader?.isAuthor === true,
+      // Payload-document path: the profile card is filled by the SQL read (lib/cal/comments.ts) only.
+      profile: null,
     },
   }
 }

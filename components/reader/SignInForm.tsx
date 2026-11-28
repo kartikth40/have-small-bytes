@@ -11,6 +11,7 @@ import styles from '@/styles/ui/pages/auth.module.scss'
 import { Field, FormMessage } from './Field'
 import type { FieldErrors } from './formUtils'
 import { useFocusFirstError } from './useFocusFirstError'
+import { track } from '@/lib/analytics'
 
 function signInMessage(error: string): string {
   if (error === 'account temporarily locked') return 'This account is temporarily locked. Please try again later.'
@@ -49,6 +50,7 @@ export function SignInForm({ callbackUrl, created = false }: { callbackUrl: stri
     try {
       const result = await signIn('credentials', { email, password, redirect: false })
       if (result?.ok && !result.error) {
+        track({ name: 'login', params: { method: 'email' } })
         toast.update(loginId, { render: '🦄 Logged In!', type: 'default', isLoading: false, autoClose: 3000 })
         router.push(callbackUrl)
         router.refresh()

@@ -1,18 +1,19 @@
 import Link from 'next/link'
 
-import type { AuthorView, PostCard as PostCardData, PostStatsView } from '@/lib/cal'
+import type { AuthorView, PostCard as PostCardData } from '@/lib/cal'
 import { CategoryBadge } from '@/components/ui/CategoryBadge'
 import { CmsImage } from '@/components/CmsImage'
+import { LikeButton } from '@/components/LikeButton'
 import { coverPlaceholder, coverPlaceholderSrc } from '@/lib/placeholders'
-import { formatCount, formatDate } from '@/components/home/format'
+import { formatCompact, formatCount, formatDate, type CardStats } from '@/components/home/format'
 import styles from '@/styles/ui/pages/cards.module.scss'
 
 export type PostCardProps = {
   post: PostCardData
   /** Accepted for API compatibility. The single author is not repeated on every card. */
   author?: AuthorView
-  /** View counts, fetched server-side by the page. */
-  stats?: PostStatsView
+  /** View, like and comment counts, fetched server-side by the page (components/home/loadStats.ts). */
+  stats?: CardStats
   /** Above-the-fold image. Every other card image is lazy. */
   eager?: boolean
   /** Heading level of the card title. Default 2. */
@@ -27,7 +28,64 @@ const Sep = () => (
   </span>
 )
 
-function Meta({ post, stats }: { post: PostCardData; stats?: PostStatsView }) {
+const ICON = {
+  width: 13,
+  height: 13,
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 2,
+  strokeLinecap: 'round' as const,
+  strokeLinejoin: 'round' as const,
+  'aria-hidden': true,
+  focusable: false,
+}
+
+const plural = (n: number, one: string, many: string) => `${formatCount(n)} ${n === 1 ? one : many}`
+
+/**
+ * Views, likes and comments as icon + count. Stays on one line and wraps as a unit on narrow screens.
+ * The comments count links to the article's comment section and sits above the full-card title link.
+ */
+function Stats({ stats, href, postId }: { stats: CardStats; href: string; postId: string }) {
+  return (
+    <span className={styles.stats}>
+      <span className={styles.stat} title={plural(stats.views, 'view', 'views')}>
+        <svg {...ICON}>
+          <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+        <span className="visually-hidden">{plural(stats.views, 'view', 'views')}</span>
+        <span aria-hidden="true">{formatCompact(stats.views)}</span>
+      </span>
+      {stats.likes !== null ? (
+        // Client island: like / unlike straight from the card (batched state load, see LikeButton).
+        <LikeButton
+          postId={postId}
+          initialCount={stats.likes}
+          variant="inline"
+          className={`${styles.stat} ${styles.statAction}`}
+          likedClassName={styles.statLiked}
+        />
+      ) : null}
+      {stats.comments !== null ? (
+        <Link
+          href={`${href}#comments`}
+          className={`${styles.stat} ${styles.statAction}`}
+          title={plural(stats.comments, 'comment', 'comments')}
+        >
+          <svg {...ICON}>
+            <path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3c-1.3 0-2.5-.3-3.6-.7L3.5 20.5l1.5-4.6A8 8 0 0 1 4 11.5 8.4 8.4 0 0 1 12.5 3.2 8.4 8.4 0 0 1 21 11.5z" />
+          </svg>
+          <span className="visually-hidden">{plural(stats.comments, 'comment', 'comments')}</span>
+          <span aria-hidden="true">{formatCompact(stats.comments)}</span>
+        </Link>
+      ) : null}
+    </span>
+  )
+}
+
+function Meta({ post, stats }: { post: PostCardData; stats?: CardStats }) {
   return (
     <p className={styles.meta}>
       {post.demo ? (
@@ -43,17 +101,12 @@ function Meta({ post, stats }: { post: PostCardData; stats?: PostStatsView }) {
         </>
       ) : null}
       <span>{post.readingTime} min read</span>
-      {stats ? (
-        <>
-          <Sep />
-          <span>{formatCount(stats.views)} views</span>
-        </>
-      ) : null}
+      {stats ? <Stats stats={stats} href={`/post/${post.slug}`} postId={post.id} /> : null}
     </p>
   )
 }
 
-/** One article card in the Linear style. Server component, no client JavaScript. */
+/** One article card in the Linear style. Server component; only the like button is a client island. */
 export function PostCard({ post, stats, eager = false, headingLevel = 2, variant = 'default' }: PostCardProps) {
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
   const href = `/post/${post.slug}`

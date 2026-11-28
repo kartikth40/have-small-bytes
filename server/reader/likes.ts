@@ -48,6 +48,26 @@ export async function toggleLike(readerId: number | string, postId: number): Pro
   })
 }
 
+const BATCH_SQL = `SELECT post_id, count(*)::int AS count, coalesce(bool_or(reader_id = $2), false) AS liked
+FROM post_likes WHERE post_id = ANY($1::int[]) GROUP BY post_id`
+
+/**
+ * Like state of several articles in one query (post cards). Articles with no likes are returned
+ * as `{ liked: false, count: 0 }`. Unpublished ids only ever read as counts, which are public anyway.
+ */
+export async function getLikeStates(
+  postIds: number[],
+  readerId: number | string | null,
+): Promise<Record<string, LikeState>> {
+  const out: Record<string, LikeState> = {}
+  for (const id of postIds) out[String(id)] = { liked: false, count: 0 }
+  if (postIds.length === 0) return out
+  const pool = await getPool()
+  const result = await pool.query<{ post_id: number; count: number; liked: boolean }>(BATCH_SQL, [postIds, readerId ?? -1])
+  for (const row of result.rows) out[String(row.post_id)] = { liked: row.liked === true, count: Number(row.count) }
+  return out
+}
+
 /** Like count and whether the given Reader (if any) likes the article. */
 export async function getLikeState(postId: number, readerId: number | string | null): Promise<LikeState> {
   const pool = await getPool()

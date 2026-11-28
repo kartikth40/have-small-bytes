@@ -15,6 +15,7 @@ export type PolicyName =
   | 'reset-account'
   | 'comment'
   | 'like'
+  | 'username-check'
   | 'views'
   | 'shares'
 
@@ -38,6 +39,8 @@ export function defaultPolicies(commentsPerMinute: number): Record<PolicyName, R
     comment: { name: 'comment', limit: commentsPerMinute, windowSeconds: 60, store: 'pg' },
     // Like toggles per Reader. Each toggle writes a row and may notify, so scripted clicking is capped.
     like: { name: 'like', limit: 30, windowSeconds: 60, store: 'pg' },
+    // Live username checks while typing (debounced in the forms), per IP. Served from memory.
+    'username-check': { name: 'username-check', limit: 40, windowSeconds: 60, store: 'memory' },
     views: { name: 'views', limit: 60, windowSeconds: 60, store: 'memory' },
     shares: { name: 'shares', limit: 20, windowSeconds: 60, store: 'memory' },
   }

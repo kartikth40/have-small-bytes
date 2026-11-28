@@ -10,6 +10,8 @@ import { hash } from '@/lib/auth/password'
 import { HttpError } from '@/server/http'
 import type { SignUpInput } from '@/server/schemas'
 
+import { assertUsernameAvailable, isUsernameUniqueViolation, rememberUsername, usernameConflict } from './usernames'
+
 export const EMAIL_TAKEN_MESSAGE = 'an account with this email already exists'
 
 async function emailExists(email: string): Promise<boolean> {
@@ -27,6 +29,7 @@ async function emailExists(email: string): Promise<boolean> {
 
 /** Creates a Reader. Throws `HttpError(409)` when the email is already registered. */
 export async function signUpReader(input: SignUpInput): Promise<{ readerId: number }> {
+  await assertUsernameAvailable(input.displayName)
   if (await emailExists(input.email)) throw new HttpError(409, EMAIL_TAKEN_MESSAGE)
 
   const passwordHash = await hash(input.password)
@@ -46,9 +49,11 @@ export async function signUpReader(input: SignUpInput): Promise<{ readerId: numb
       // Only server code can set `system`; it unlocks the secret fields and `readers.create`.
       context: { system: true },
     })
+    rememberUsername(input.displayName, created.id)
     return { readerId: Number(created.id) }
   } catch (error) {
-    // A concurrent sign-up with the same email loses on the unique index.
+    // A concurrent sign-up with the same username or email loses on the unique index.
+    if (isUsernameUniqueViolation(error)) throw usernameConflict()
     if (await emailExists(input.email)) throw new HttpError(409, EMAIL_TAKEN_MESSAGE)
     throw error
   }

@@ -1,15 +1,16 @@
 'use client'
 
-import Link from 'next/link'
 import { useSession } from 'next-auth/react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { toast } from 'react-toastify'
 
-import { apiRequest, signInHref } from './comments/api'
+import { showAuthToast } from './authToast'
+import { apiRequest } from './comments/api'
+import { formatCompact } from './home/format'
+import { loadLikeState, type LikeState } from './likes/likeStates'
+import { track } from '@/lib/analytics'
 
-type LikeState = { liked: boolean; count: number }
-
-/** Keeps the rail and the in-flow copies of the button in step (the page renders several). */
+/** Keeps every copy of the button for one article in step (the rail, the in-flow copy, cards). */
 const SYNC_EVENT = 'hsb:like-sync'
 type SyncDetail = { postId: string; state: LikeState; source: string }
 
@@ -17,13 +18,27 @@ export type LikeButtonProps = {
   postId: string
   initialCount: number
   showCount?: boolean
+  /**
+   * `button` (default): the article's bordered icon button (styles/interactions.scss).
+   * `inline`: small icon + count for post cards; styled by `className` / `likedClassName`.
+   */
+  variant?: 'button' | 'inline'
+  className?: string
+  likedClassName?: string
 }
 
 /**
- * Compact heart icon button with count (styles in styles/interactions.scss). Optimistic toggle with rollback; signed-out
- * readers get the old "please sign in" toast with a link to the sign-in page.
+ * Heart button with count. Optimistic toggle with rollback; signed-out readers get the "please sign
+ * in" toast. The liked state is loaded through the batched loader, so many cards cost one request.
  */
-export function LikeButton({ postId, initialCount, showCount = true }: LikeButtonProps) {
+export function LikeButton({
+  postId,
+  initialCount,
+  showCount = true,
+  variant = 'button',
+  className,
+  likedClassName,
+}: LikeButtonProps) {
   const { status } = useSession()
   const [state, setState] = useState<LikeState>({ liked: false, count: initialCount })
   const [flash, setFlash] = useState(false)
@@ -32,19 +47,19 @@ export function LikeButton({ postId, initialCount, showCount = true }: LikeButto
   const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const instanceId = useId()
 
-  // Load whether the signed-in reader already likes the article.
+  // Load whether the signed-in reader already likes the article (and the fresh count).
   useEffect(() => {
     if (status !== 'authenticated') return
     let cancelled = false
-    void apiRequest<LikeState>('GET', `/api/likes?postId=${encodeURIComponent(postId)}`).then((result) => {
-      if (!cancelled && result.ok && !touched.current) setState(result.data)
+    void loadLikeState(postId).then((loaded) => {
+      if (!cancelled && loaded && !touched.current) setState(loaded)
     })
     return () => {
       cancelled = true
     }
   }, [status, postId])
 
-  // Mirror changes made through the other copy of the button.
+  // Mirror changes made through another copy of the button.
   useEffect(() => {
     const onSync = (event: Event) => {
       const detail = (event as CustomEvent<SyncDetail>).detail
@@ -65,26 +80,7 @@ export function LikeButton({ postId, initialCount, showCount = true }: LikeButto
   )
 
   function publish(next: LikeState) {
-    window.dispatchEvent(
-      new CustomEvent<SyncDetail>(SYNC_EVENT, { detail: { postId, state: next, source: instanceId } }),
-    )
-  }
-
-  function showAuthToast() {
-    toast.warn(
-      <span>
-        Please{' '}
-        <Link
-          href={signInHref()}
-          style={{ color: 'var(--accent)', fontWeight: 600, textDecoration: 'underline' }}
-          onClick={() => toast.dismiss()}
-        >
-          sign in
-        </Link>{' '}
-        to continue.
-      </span>,
-      { toastId: 'auth-required', autoClose: 5000 },
-    )
+    window.dispatchEvent(new CustomEvent<SyncDetail>(SYNC_EVENT, { detail: { postId, state: next, source: instanceId } }))
   }
 
   async function toggle() {
@@ -107,29 +103,58 @@ export function LikeButton({ postId, initialCount, showCount = true }: LikeButto
     if (result.ok) {
       setState(result.data)
       publish(result.data)
+      track({ name: 'like', params: { post_id: postId, liked: result.data.liked, location: inline ? 'card' : 'article' } })
     } else {
       setState(previous)
       publish(previous)
-      toast.error(result.message || 'Something went wrong! Please try again later.', { toastId: 'like_error' })
+      if (result.status === 401) showAuthToast()
+      else toast.error(result.message || 'Something went wrong! Please try again later.', { toastId: 'like_error' })
     }
   }
 
   const on = state.liked || flash
+  const inline = variant === 'inline'
+  const size = inline ? 13 : 18
+  const classes = inline
+    ? [className, on ? likedClassName : null].filter(Boolean).join(' ')
+    : `fb-btn${on ? ' fb-btn--liked' : ''}`
+  const label = `${state.liked ? 'Unlike' : 'Like'} this article (${state.count} ${state.count === 1 ? 'like' : 'likes'})`
 
   return (
     <button
       type="button"
-      className={`fb-btn${on ? ' fb-btn--liked' : ''}`}
-      data-feedback-btn=""
+      className={classes}
+      data-feedback-btn={inline ? undefined : ''}
       aria-pressed={state.liked}
-      aria-label={state.liked ? 'Unlike this article' : 'Like this article'}
+      aria-label={label}
+      title={inline ? label : undefined}
       aria-disabled={pending}
-      onClick={() => void toggle()}
+      onClick={(event) => {
+        // On a card the button sits inside the article link area; never follow it.
+        event.preventDefault()
+        event.stopPropagation()
+        void toggle()
+      }}
     >
-      <svg viewBox="0 0 24 24" width="18" height="18" fill={on ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <svg
+        viewBox="0 0 24 24"
+        width={size}
+        height={size}
+        fill={on ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth={inline ? 2 : 1.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
         <path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.9 3.4 4.8 6.6 4.8c2 0 3.6 1.1 5.4 3 1.8-1.9 3.4-3 5.4-3 3.2 0 5 3.1 3.8 6.3C19.5 15.9 12 20.5 12 20.5z" />
       </svg>
-      {showCount ? <span className="fb-btn__count">{state.count}</span> : null}
+      {showCount ? (
+        <span className={inline ? undefined : 'fb-btn__count'} aria-hidden={inline ? true : undefined}>
+          {inline ? formatCompact(state.count) : state.count}
+        </span>
+      ) : null}
     </button>
   )
 }

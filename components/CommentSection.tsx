@@ -8,33 +8,18 @@ import { toast } from 'react-toastify'
 
 import styles from '@/styles/ui/pages/comments.module.scss'
 
+import { showAuthToast } from './authToast'
 import { apiRequest, signInHref } from './comments/api'
 import { Avatar } from './comments/Avatar'
 import { CommentForm } from './comments/CommentForm'
 import { CommentItem, type Viewer } from './comments/CommentItem'
 import type { CommentData } from './comments/types'
+import { track } from '@/lib/analytics'
 
 export type CommentSectionProps = {
   postId: string
   initialComments: CommentData[]
   maxLength: number
-}
-
-function showAuthToast() {
-  toast.warn(
-    <span>
-      Please{' '}
-      <Link
-        href={signInHref()}
-        style={{ color: 'var(--accent)', fontWeight: 600, textDecoration: 'underline' }}
-        onClick={() => toast.dismiss()}
-      >
-        sign in
-      </Link>{' '}
-      to continue.
-    </span>,
-    { toastId: 'auth-required', autoClose: 5000 },
-  )
 }
 
 /**
@@ -73,6 +58,11 @@ export function CommentSection({ postId, initialComments, maxLength }: CommentSe
   // Notification deep links (`#comment-<id>`): open the thread and scroll to the comment.
   useEffect(() => {
     function check() {
+      // `#comments` (comment count on a post card): bring the section into view.
+      if (window.location.hash === '#comments') {
+        setTimeout(() => document.getElementById('comments')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150)
+        return
+      }
       const match = /^#comment-(.+)$/.exec(window.location.hash)
       if (!match) return
       const id = decodeURIComponent(match[1])
@@ -128,6 +118,7 @@ export function CommentSection({ postId, initialComments, maxLength }: CommentSe
     })
     if (!result.ok) return fail(result, 'error_add_cmt')
     ownIds.current.add(result.data.id)
+    track({ name: 'comment', params: { post_id: postId, reply: Boolean(parentId) } })
     setComments((current) => [...current, result.data])
     toast.success(parentId ? 'Reply posted' : 'Comment posted', { toastId: 'cmt_posted' })
     router.refresh()
@@ -155,7 +146,7 @@ export function CommentSection({ postId, initialComments, maxLength }: CommentSe
         ? // Kept as "deleted" so its replies stay in place.
           current.map((c) =>
             c.id === id
-              ? { ...c, body: '', editedAt: null, deleted: true, author: { displayName: 'Deleted', avatarId: null, isAuthor: false } }
+              ? { ...c, body: '', editedAt: null, deleted: true, author: { displayName: 'Deleted', avatarId: null, isAuthor: false, profile: null } }
               : c,
           )
         : current.filter((c) => c.id !== id && c.id !== parentRemoved),

@@ -79,6 +79,7 @@ export interface Config {
     'post-stats': PostStat;
     redirects: Redirect;
     'rate-limit-buckets': RateLimitBucket;
+    'view-receipts': ViewReceipt;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -99,6 +100,7 @@ export interface Config {
     'post-stats': PostStatsSelect<false> | PostStatsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     'rate-limit-buckets': RateLimitBucketsSelect<false> | RateLimitBucketsSelect<true>;
+    'view-receipts': ViewReceiptsSelect<false> | ViewReceiptsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -427,6 +429,18 @@ export interface RateLimitBucket {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "view-receipts".
+ */
+export interface ViewReceipt {
+  id: number;
+  key: string;
+  countedAt: string;
+  count: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -597,6 +611,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'rate-limit-buckets';
         value: number | RateLimitBucket;
+      } | null)
+    | ({
+        relationTo: 'view-receipts';
+        value: number | ViewReceipt;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -849,6 +867,17 @@ export interface RateLimitBucketsSelect<T extends boolean = true> {
   key?: T;
   count?: T;
   expiresAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "view-receipts_select".
+ */
+export interface ViewReceiptsSelect<T extends boolean = true> {
+  key?: T;
+  countedAt?: T;
+  count?: T;
   updatedAt?: T;
   createdAt?: T;
 }

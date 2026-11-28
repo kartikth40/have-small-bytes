@@ -32,6 +32,16 @@ export class HttpError extends Error {
   }
 }
 
+/** An error tied to specific fields: the response carries `errors: [{ field, reason }]` as well. */
+export class FieldHttpError extends HttpError {
+  readonly fields: FieldError[]
+  constructor(status: number, fields: FieldError[]) {
+    super(status, fields[0]?.reason ?? 'invalid input')
+    this.name = 'FieldHttpError'
+    this.fields = fields
+  }
+}
+
 /** The session is valid but the target record belongs to another Reader (11.5). Maps to 403. */
 export class Forbidden extends HttpError {
   constructor(message = 'access denied') {
@@ -214,6 +224,9 @@ export function handle<S extends z.ZodType | undefined = undefined>(
       const result = await fn({ request, ip, session, input: input as HandlerContext<S>['input'] })
       return toResponse(result)
     } catch (error) {
+      if (error instanceof FieldHttpError) {
+        return jsonResponse({ error: error.message, errors: error.fields }, error.status, error.headers)
+      }
       if (error instanceof HttpError) {
         return jsonResponse({ error: error.message }, error.status, error.headers)
       }

@@ -1,12 +1,13 @@
-import type { AuthorView, PostCard as PostCardData, PostStatsView } from '@/lib/cal'
+import type { AuthorView, PostCard as PostCardData } from '@/lib/cal'
 import { PostCard } from '@/components/PostCard'
 import styles from '@/styles/ui/pages/home.module.scss'
+import type { StatsById } from './format'
 
 export type FeaturedPostsProps = {
   /** First post is the feature card; up to three more become compact cards in a row below it. */
   posts: PostCardData[]
   author?: AuthorView
-  statsById?: Record<string, PostStatsView>
+  statsById?: StatsById
 }
 
 /** Home feature block. Renders nothing when empty. */

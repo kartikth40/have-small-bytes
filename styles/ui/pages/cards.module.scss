@@ -51,6 +51,90 @@
   color: var(--text-subtle);
 }
 
+// Views, likes, comments: icon + count. One unit that wraps to the next line on narrow cards.
+.stats {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-muted);
+
+  svg {
+    flex: none;
+    color: var(--text-subtle);
+  }
+}
+
+// Like (button) and comments (link to `/post/<slug>#comments`): small pill-shaped hit areas lifted
+// above the full-card title link. Negative margins widen the touch target without moving the text.
+.statAction {
+  position: relative;
+  z-index: 1;
+  margin: -4px -6px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font: inherit;
+  line-height: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease);
+
+  &,
+  &:visited {
+    color: var(--text-muted);
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--text);
+    background: var(--hover);
+
+    svg {
+      color: var(--accent);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+
+  &[aria-disabled='true'] {
+    cursor: progress;
+  }
+}
+
+// Liked: filled red heart, count in the normal text colour.
+.statLiked,
+.statLiked:hover,
+.statLiked:focus-visible {
+  color: var(--text);
+
+  svg {
+    color: var(--danger);
+  }
+}
+
+// Coarse pointers (phones): a little more room around each action.
+@media (pointer: coarse) {
+  .statAction {
+    margin: -6px -6px;
+    padding: 6px 6px;
+  }
+}
+
+
 // "Demo" label in the meta line of demo / sample articles.
 .demoTag {
   padding: 0 6px;

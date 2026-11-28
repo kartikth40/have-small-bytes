@@ -9,15 +9,17 @@ export async function ensureReadersEnabled(): Promise<void> {
   if (!(await getFeatures()).readers) notFound()
 }
 
-/** 404 when readers are off, redirect to sign-in when there is no session. Returns the display name and avatar id. */
-export async function requireReaderPage(path: string): Promise<{ displayName: string; avatarId: string | null }> {
+/** 404 when readers are off, redirect to sign-in when there is no session. Returns the reader id, display name and avatar id. */
+export async function requireReaderPage(
+  path: string,
+): Promise<{ readerId: number; displayName: string; avatarId: string | null }> {
   await ensureReadersEnabled()
   const session = await getServerSession(authOptions)
   const readerId = (session as { readerId?: number } | null)?.readerId
   if (!session || typeof readerId !== 'number') {
     redirect(`/auth/signin?callbackUrl=${encodeURIComponent(path)}`)
   }
-  return { displayName: session.user?.name ?? '', avatarId: session.avatarId ?? null }
+  return { readerId, displayName: session.user?.name ?? '', avatarId: session.avatarId ?? null }
 }
 
 /** Redirects a signed-in reader away from the sign-in, sign-up and forgot pages. */

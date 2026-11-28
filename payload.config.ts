@@ -16,6 +16,7 @@ import { Readers } from './collections/Readers'
 import { Redirects } from './collections/Redirects'
 import { Tags } from './collections/Tags'
 import { Users } from './collections/Users'
+import { ViewReceipts } from './collections/ViewReceipts'
 import { HomeCuration } from './globals/HomeCuration'
 import { SiteSettings } from './globals/SiteSettings'
 import { cleanupNotifications } from './jobs/cleanupNotifications'
@@ -87,6 +88,7 @@ export default buildConfig({
     PostStats,
     Redirects,
     RateLimitBuckets,
+    ViewReceipts,
   ],
   globals: [SiteSettings, HomeCuration],
   graphQL: { disable: true },

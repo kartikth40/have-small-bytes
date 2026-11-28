@@ -3,7 +3,8 @@ import { deleteReaderAccount } from '@/server/reader/deleteAccount'
 import { updateOwnProfile } from '@/server/reader/profile'
 import { getReaderSession } from '@/server/reader/session'
 import { signUpReader } from '@/server/reader/signUp'
-import { deleteAccountSchema, profileUpdateSchema, signUpSchema } from '@/server/schemas'
+import { checkUsername } from '@/server/reader/usernames'
+import { deleteAccountSchema, profileUpdateSchema, signUpSchema, usernameCheckSchema } from '@/server/schemas'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,7 +21,22 @@ export const POST = handle(
   },
 )
 
-/** PATCH { displayName?, avatarId? } -> updates the signed-in Reader's own profile. */
+/**
+ * GET ?username=… -> `{ available, reason? }` (reason: `taken` | `reserved`). Live check for the
+ * sign-up and profile forms; the signed-in Reader's own name counts as available. Served from the
+ * 10-minute username snapshot (server/reader/usernames.ts). Policy `username-check` (IP).
+ */
+export const GET = handle(
+  {
+    schema: usernameCheckSchema,
+    feature: 'readers',
+    getSession: getReaderSession,
+    policies: [{ policy: 'username-check', subject: 'ip' }],
+  },
+  async ({ input, session }) => jsonResponse(await checkUsername(input.username, session?.readerId ?? null)),
+)
+
+/** PATCH { displayName?, avatarId?, bio?, … } -> updates the signed-in Reader's own profile. */
 export const PATCH = handle(
   {
     schema: profileUpdateSchema,

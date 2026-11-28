@@ -11,6 +11,8 @@ import styles from '@/styles/ui/pages/auth.module.scss'
 import { Field, FormMessage } from './Field'
 import { randomAvatarId, sendJson, type FieldErrors } from './formUtils'
 import { useFocusFirstError } from './useFocusFirstError'
+import { usernameStatusText, useUsernameCheck } from './useUsernameCheck'
+import { track } from '@/lib/analytics'
 
 export function SignUpForm({ callbackUrl }: { callbackUrl: string }) {
   const router = useRouter()
@@ -18,6 +20,9 @@ export function SignUpForm({ callbackUrl }: { callbackUrl: string }) {
   const [pending, setPending] = useState(false)
   const [message, setMessage] = useState<string>()
   const [errors, setErrors] = useState<FieldErrors>({})
+  const [username, setUsername] = useState('')
+  const nameStatus = useUsernameCheck(username)
+  const nameText = usernameStatusText(nameStatus)
 
   useFocusFirstError(formRef, errors, message)
 
@@ -31,6 +36,7 @@ export function SignUpForm({ callbackUrl }: { callbackUrl: string }) {
 
     const missing: FieldErrors = {}
     if (!displayName) missing.displayName = 'Enter a username.'
+    else if (nameText.error) missing.displayName = nameText.error
     if (!email) missing.email = 'Enter your email.'
     if (!password) missing.password = 'Enter a password.'
     setMessage(undefined)
@@ -45,10 +51,12 @@ export function SignUpForm({ callbackUrl }: { callbackUrl: string }) {
     const result = await sendJson('/api/user', 'POST', { email, password, displayName, avatarId: randomAvatarId() })
 
     if (!result.ok) {
-      // 409: the email is already registered (the old live availability check is gone).
-      const text = result.status === 409 ? 'Email already exists!' : (result.message ?? Object.values(result.fieldErrors)[0] ?? 'Error Ocurred! Please try again later...')
+      // 409 with a field error: the username is taken. 409 without: the email is already registered.
+      const hasFields = Object.keys(result.fieldErrors).length > 0
+      const emailTaken = result.status === 409 && !hasFields
+      const text = emailTaken ? 'Email already exists!' : (Object.values(result.fieldErrors)[0] ?? result.message ?? 'Error Ocurred! Please try again later...')
       toast.update(createId, { render: text, type: 'error', isLoading: false, autoClose: 5000 })
-      if (result.status === 409) {
+      if (emailTaken) {
         setErrors({ email: text })
       } else {
         setErrors(result.fieldErrors)
@@ -58,6 +66,7 @@ export function SignUpForm({ callbackUrl }: { callbackUrl: string }) {
       return
     }
 
+    track({ name: 'sign_up', params: { method: 'email' } })
     toast.update(createId, { render: '🎀 Account Created!', type: 'default', isLoading: false, autoClose: 3000 })
     // Log in to the new account, as before.
     const loginId = toast.loading('Logging you in, please wait...')
@@ -85,8 +94,19 @@ export function SignUpForm({ callbackUrl }: { callbackUrl: string }) {
           label="Username"
           autoComplete="nickname"
           required
-          error={errors.displayName}
-          hint="2 to 50 characters. Shown next to your comments."
+          value={username}
+          onChange={(event) => {
+            setUsername(event.target.value)
+            if (errors.displayName) {
+              setErrors((prev) => {
+                const next = { ...prev }
+                delete next.displayName
+                return next
+              })
+            }
+          }}
+          error={errors.displayName ?? nameText.error}
+          hint={nameText.hint ?? '2 to 50 characters. Must be unique. Shown next to your comments.'}
         />
         <Field name="email" label="Email" type="email" placeholder="you@example.com" autoComplete="email" required error={errors.email} />
         <Field

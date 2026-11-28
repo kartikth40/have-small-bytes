@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react'
 import Link from 'next/link'
 
-import { getCategoryTree, listPosts, type PostCard as PostCardData, type PostStatsView } from '@/lib/cal'
+import { getCategoryTree, listPosts, type PostCard as PostCardData } from '@/lib/cal'
 import { CategoryDot } from '@/components/ui/CategoryDot'
 import styles from '@/styles/ui/pages/home.module.scss'
+
+import type { StatsById } from './format'
 
 /**
  * Topics list (all categories with their children).
@@ -71,7 +73,7 @@ export function PopularWidget({
   limit = 5,
 }: {
   posts: PostCardData[]
-  statsById: Record<string, PostStatsView>
+  statsById: StatsById
   limit?: number
 }) {
   const unique = [...new Map(posts.map((p) => [p.id, p])).values()]

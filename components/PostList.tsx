@@ -1,11 +1,12 @@
-import type { AuthorView, PostCard as PostCardData, PostStatsView } from '@/lib/cal'
+import type { AuthorView, PostCard as PostCardData } from '@/lib/cal'
 import { PostCard } from '@/components/PostCard'
 import styles from '@/styles/ui/pages/cards.module.scss'
+import type { StatsById } from '@/components/home/format'
 
 export type PostListProps = {
   posts: PostCardData[]
   author?: AuthorView
-  statsById?: Record<string, PostStatsView>
+  statsById?: StatsById
   headingLevel?: 2 | 3
   /** rows (default): Linear list rows. grid: cards in a responsive grid. */
   variant?: 'grid' | 'rows'

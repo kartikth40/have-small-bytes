@@ -5,6 +5,8 @@
  */
 import 'server-only'
 
+import { createHmac } from 'node:crypto'
+
 import type { AuthOptions } from 'next-auth'
 import CredentialsProvider from 'next-auth/providers/credentials'
 
@@ -15,6 +17,14 @@ import { authenticateReader } from '@/server/reader/signIn'
 import { signInSchema } from '@/server/schemas'
 
 export const SESSION_MAX_AGE_SECONDS = 30 * 24 * 60 * 60
+
+/**
+ * Pseudonymous Google Analytics `user_id`: HMAC of the reader id with the NextAuth secret. Stable per
+ * Reader (cross-device reports) but not reversible to the id, and never the email or name.
+ */
+function analyticsIdFor(readerId: number): string {
+  return createHmac('sha256', config.nextAuthSecret ?? '').update(`ga|${readerId}`).digest('hex').slice(0, 24)
+}
 
 const AVATAR_ID_PATTERN = /^avatar-(0[1-9]|1[0-2])$/
 
@@ -79,6 +89,7 @@ export const authOptions: AuthOptions = {
     },
     async session({ session, token }) {
       session.readerId = typeof token.readerId === 'number' ? token.readerId : undefined
+      session.analyticsId = typeof token.readerId === 'number' ? analyticsIdFor(token.readerId) : undefined
       session.avatarId = isAvatarId(token.avatarId) ? token.avatarId : null
       session.user = { name: typeof token.displayName === 'string' ? token.displayName : null }
       return session
