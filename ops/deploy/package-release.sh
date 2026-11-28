@@ -73,6 +73,9 @@ rm -rf "$STAGE/node_modules"
 find "$STAGE" -maxdepth 1 -name '.env*' -exec rm -f {} +
 
 # 6. Archive. `npm ci` already produced symlinks under node_modules/.bin; tar keeps them.
+#    mktemp -d creates the stage as 0700 and tar records that mode for the archive root, which
+#    would make every unpacked Release unreadable for nginx (it serves .next/static directly).
+chmod 755 "$STAGE"
 mkdir -p "$(dirname "$OUT")"
 tar -czf "$OUT" -C "$STAGE" .
 echo "Release archive: $OUT"

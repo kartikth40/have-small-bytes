@@ -98,6 +98,9 @@ swap_current() { # $1 = target directory
 }
 
 [ -d "$RELEASE" ] || { log "FAILED: $RELEASE does not exist."; exit 1; }
+# nginx (www-data) serves $RELEASE/.next/static directly, so the Release root must be traversable.
+chmod 755 "$RELEASE"
+chmod -R a+rX "$RELEASE/.next/static" "$RELEASE/public" 2>/dev/null || true
 [ -f "$RELEASE/node_modules/payload/bin.js" ] || fail_before_swap "Release has no node_modules/payload"
 
 # Remember the previous Release before anything changes.
