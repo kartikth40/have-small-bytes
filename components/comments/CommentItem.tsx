@@ -32,10 +32,12 @@ type SingleProps = Pick<CommentItemProps, 'isOwn' | 'maxLength' | 'onEdit' | 'on
   comment: CommentView
   isReply: boolean
   hasReplies: boolean
+  /** False under a deleted top-level comment: the thread takes no new replies. */
+  canReply: boolean
   onReplyClick: () => void
 }
 
-function Single({ comment, isOwn, maxLength, onEdit, onDelete, isReply, hasReplies, onReplyClick }: SingleProps) {
+function Single({ comment, isOwn, maxLength, onEdit, onDelete, isReply, hasReplies, canReply, onReplyClick }: SingleProps) {
   const [editing, setEditing] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [confirming, setConfirming] = useState(false)
@@ -72,6 +74,24 @@ function Single({ comment, isOwn, maxLength, onEdit, onDelete, isReply, hasRepli
 
   const age = timeAgo(comment.createdAt)
 
+  if (comment.deleted) {
+    // Removed by its author while it had replies: placeholder only, no author, body or actions.
+    return (
+      <div id={`comment-${comment.id}`} className={`${styles.item} ${styles.itemDeleted}`}>
+        <div className={styles.itemAvatar}>
+          <span className={styles.deletedAvatar} aria-hidden="true" />
+        </div>
+        <div className={styles.itemMain}>
+          <div className={styles.meta}>
+            <span>[deleted]</span>
+            {age ? <span>{age} ago</span> : null}
+          </div>
+          <p className={`${styles.body} ${styles.bodyDeleted}`}>This comment was deleted.</p>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div id={`comment-${comment.id}`} className={styles.item}>
       <div className={styles.itemAvatar}>
@@ -80,6 +100,11 @@ function Single({ comment, isOwn, maxLength, onEdit, onDelete, isReply, hasRepli
       <div className={styles.itemMain}>
         <div className={styles.meta}>
           <span className={styles.name}>{comment.author.displayName}</span>
+          {comment.author.isAuthor ? (
+            <span className={styles.authorBadge} title="Author of this blog">
+              Author
+            </span>
+          ) : null}
           {age ? <span>{age} ago</span> : null}
           {comment.editedAt ? <span>edited</span> : null}
         </div>
@@ -114,7 +139,9 @@ function Single({ comment, isOwn, maxLength, onEdit, onDelete, isReply, hasRepli
 
         {confirming ? (
           <div className={styles.confirm} role="group" aria-label="Confirm delete">
-            <span>{isReply || !hasReplies ? 'Delete this comment?' : 'Delete this comment and its replies?'}</span>
+            <span>
+              {isReply || !hasReplies ? 'Delete this comment?' : 'Delete this comment? Its replies will stay.'}
+            </span>
             <button type="button" className="btn btn--danger btn--sm" onClick={() => void remove()}>
               Delete
             </button>
@@ -124,9 +151,11 @@ function Single({ comment, isOwn, maxLength, onEdit, onDelete, isReply, hasRepli
           </div>
         ) : !editing ? (
           <div className={styles.actions} data-open={menuOpen ? 'true' : undefined}>
-            <button type="button" className="btn btn--ghost btn--sm" onClick={onReplyClick}>
-              Reply
-            </button>
+            {canReply ? (
+              <button type="button" className="btn btn--ghost btn--sm" onClick={onReplyClick}>
+                Reply
+              </button>
+            ) : null}
             {own ? (
               <div className={styles.menuWrap} ref={menuRef}>
                 <button
@@ -204,7 +233,8 @@ export function CommentItem({
     setReplying(true)
   }
 
-  const shared = { isOwn, maxLength, onEdit, onDelete }
+  const canReply = !comment.deleted
+  const shared = { isOwn, maxLength, onEdit, onDelete, canReply }
 
   return (
     <li className={styles.thread}>
@@ -228,7 +258,7 @@ export function CommentItem({
         </div>
       ) : null}
 
-      {replying ? (
+      {replying && canReply ? (
         <div className={styles.replyComposer}>
           <CommentForm
             variant="reply"

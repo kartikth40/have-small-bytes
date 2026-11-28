@@ -6,7 +6,7 @@ import { parsePageParam, totalPages } from '@/lib/pagination'
 import { SearchForm } from '@/components/SearchForm'
 import { ListingBody } from '@/components/taxonomy/ListingBody'
 import { CategoryBadge } from '@/components/ui/CategoryBadge'
-import { TopicsAside } from '@/components/taxonomy/TopicsAside'
+import { PageContent } from '@/components/home/PageContent'
 import styles from '@/styles/ui/pages/taxonomy.module.scss'
 
 type Props = { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }
@@ -45,7 +45,7 @@ export default async function SearchPage({ searchParams }: Props) {
   const categories = result.totalDocs === 0 ? await getCategoryTree() : []
 
   return (
-    <div className="page">
+    <PageContent>
       <h1 className="visually-hidden">Search</h1>
       <SearchForm defaultValue={q} maxLength={SEARCH_MAX_LENGTH} />
       {result.totalDocs === 0 ? (
@@ -71,16 +71,9 @@ export default async function SearchPage({ searchParams }: Props) {
           <p className={styles.status} role="status">
             {result.totalDocs} {result.totalDocs === 1 ? 'result' : 'results'} for &ldquo;{q}&rdquo;
           </p>
-          <ListingBody
-            posts={result.items}
-            page={page}
-            totalPages={pages}
-            hrefFor={hrefFor}
-            label="Search result pages"
-            aside={<TopicsAside />}
-          />
+          <ListingBody posts={result.items} page={page} totalPages={pages} hrefFor={hrefFor} label="Search result pages" />
         </>
       )}
-    </div>
+    </PageContent>
   )
 }

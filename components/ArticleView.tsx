@@ -76,7 +76,8 @@ export function ArticleView({ post, draft = false, stats, author, related, inter
           title: post.title,
           likes: interactions.likes,
           share: interactions.share,
-          commentCount: interactions.comments ? interactions.comments.items.length : null,
+          // Deleted placeholders (kept for their replies) are not counted.
+          commentCount: interactions.comments ? interactions.comments.items.filter((c) => !c.deleted).length : null,
           likeCount: stats?.likes ?? 0,
           shareCount: stats?.shares ?? 0,
         }

@@ -42,8 +42,10 @@ export const PATCH = handle({ ...base, schema: commentEditSchema }, async ({ ses
   body: await editComment(readerIdOf(session), input.id, input.body),
 }))
 
-/** DELETE /api/comments `{ id }`: own comment, its replies and their notifications. */
-export const DELETE = handle({ ...base, schema: commentDeleteSchema }, async ({ session, input }) => {
-  await deleteComment(readerIdOf(session), input.id)
-  return { status: 204 }
-})
+/**
+ * DELETE /api/comments `{ id }`: own comment. Returns `{ deleted: 'soft' | 'hard', parentRemoved? }`;
+ * a top-level comment with replies is kept as "deleted" and its replies stay.
+ */
+export const DELETE = handle({ ...base, schema: commentDeleteSchema }, async ({ session, input }) => ({
+  body: await deleteComment(readerIdOf(session), input.id),
+}))

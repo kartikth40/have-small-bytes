@@ -52,18 +52,24 @@ export async function getPublishedPostRef(postId: number): Promise<PublishedPost
   return read()
 }
 
-type CommentRow = {
+export type CommentRow = {
   id: number
   post_id: number
   parent_id: number | null
   body: string
   created_at: Date | string
   edited_at: Date | string | null
+  deleted_at: Date | string | null
   display_name: string | null
   avatar_id: string | null
+  is_author: boolean | null
 }
 
-const COMMENTS_SQL = `SELECT c.id, c.post_id, c.parent_id, c.body, c.created_at, c.edited_at, r.display_name, r.avatar_id
+/** Shared column list for every comment read (the article list and the single-comment view). */
+export const COMMENT_COLUMNS =
+  'c.id, c.post_id, c.parent_id, c.body, c.created_at, c.edited_at, c.deleted_at, r.display_name, r.avatar_id, r.is_author'
+
+const COMMENTS_SQL = `SELECT ${COMMENT_COLUMNS}
 FROM comments c
 LEFT JOIN readers r ON r.id = c.reader_id
 WHERE c.post_id = $1
@@ -71,14 +77,22 @@ ORDER BY c.created_at ASC, c.id ASC
 LIMIT ${MAX_COMMENTS}`
 
 export function toCommentView(row: CommentRow): CommentView {
-  return {
+  const base = {
     id: String(row.id),
     postId: String(row.post_id),
     parentId: row.parent_id === null ? null : String(row.parent_id),
-    body: row.body,
     createdAt: new Date(row.created_at).toISOString(),
+  }
+  // A soft-deleted comment never exposes its author or (already cleared) body.
+  if (row.deleted_at !== null && row.deleted_at !== undefined) {
+    return { ...base, body: '', editedAt: null, deleted: true, author: { displayName: 'Deleted', avatarId: null, isAuthor: false } }
+  }
+  return {
+    ...base,
+    body: row.body,
     editedAt: row.edited_at === null ? null : new Date(row.edited_at).toISOString(),
-    author: { displayName: row.display_name ?? 'Deleted reader', avatarId: row.avatar_id },
+    deleted: false,
+    author: { displayName: row.display_name ?? 'Deleted reader', avatarId: row.avatar_id, isAuthor: row.is_author === true },
   }
 }
 

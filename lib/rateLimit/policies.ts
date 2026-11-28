@@ -14,6 +14,7 @@ export type PolicyName =
   | 'reset'
   | 'reset-account'
   | 'comment'
+  | 'like'
   | 'views'
   | 'shares'
 
@@ -35,6 +36,8 @@ export function defaultPolicies(commentsPerMinute: number): Record<PolicyName, R
     reset: { name: 'reset', limit: 10, windowSeconds: 3600, store: 'pg' },
     'reset-account': { name: 'reset-account', limit: 5, windowSeconds: 3600, store: 'pg' },
     comment: { name: 'comment', limit: commentsPerMinute, windowSeconds: 60, store: 'pg' },
+    // Like toggles per Reader. Each toggle writes a row and may notify, so scripted clicking is capped.
+    like: { name: 'like', limit: 30, windowSeconds: 60, store: 'pg' },
     views: { name: 'views', limit: 60, windowSeconds: 60, store: 'memory' },
     shares: { name: 'shares', limit: 20, windowSeconds: 60, store: 'memory' },
   }

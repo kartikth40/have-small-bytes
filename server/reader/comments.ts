@@ -2,9 +2,19 @@
  * Comments (design section 8, Requirements 10.11, 10.12, 10.13, 10.15).
  *
  * Plain text, trimmed, 1 to COMMENT_MAX_LENGTH characters. Replies are one level deep: `parentId` must
- * be a top-level comment on the same post. Edit and delete are for the author only (403 otherwise).
- * Delete removes the comment, its replies and the notifications that reference any of them in one
- * transaction; on failure everything is rolled back and the caller gets 500 `deletion failed`.
+ * be a live top-level comment on the same post. Edit and delete are for the author only (403 otherwise).
+ *
+ * Delete works like Reddit:
+ * - a comment with no replies, and every reply, is removed for good (with its notifications);
+ * - a top-level comment that still has replies is soft-deleted: body cleared, `deleted_at` set. It shows
+ *   as "deleted" and its replies stay. It cannot be edited or replied to;
+ * - when the last reply under a soft-deleted comment is removed, the soft-deleted comment goes too.
+ *
+ * Concurrency: the target row is locked with `SELECT … FOR UPDATE` inside the delete transaction, and a
+ * new reply takes `FOR SHARE` on its parent. The two wait for each other for the few milliseconds the
+ * transaction lasts, so a reply posted while its parent is being deleted either lands first (the parent
+ * is then soft-deleted and the reply stays) or sees the deleted parent and gets a 400. Nothing is locked
+ * from the reader's point of view.
  *
  * Server-only module.
  */
@@ -13,13 +23,18 @@ import 'server-only'
 // `.js` extension kept consistent with lib/cal/revalidate.ts (Node ESM resolution).
 import { revalidatePath, revalidateTag } from 'next/cache.js'
 
-import { getPublishedPostRef, toCommentView } from '@/lib/cal/comments'
+import { COMMENT_COLUMNS, getPublishedPostRef, toCommentView, type CommentRow } from '@/lib/cal/comments'
 import { getFeatures } from '@/lib/cal/features'
 import type { CommentView } from '@/lib/cal/types'
 import { config } from '@/lib/config'
 import { Forbidden, HttpError } from '@/server/http'
 
 import { getPool, insertNotification, planNotification, withTransaction, type Queryable } from './notifications'
+
+/** Postgres foreign_key_violation. */
+const FK_VIOLATION = '23503'
+
+const PARENT_GONE = 'the parent comment was deleted'
 
 /**
  * Refreshes the article page and expires the `comments:<postId>` cache after a successful write.
@@ -35,9 +50,10 @@ async function refreshArticle(postId: number): Promise<void> {
   }
 }
 
-const MINE_SQL = 'SELECT id FROM comments WHERE post_id = $1 AND reader_id = $2 ORDER BY id ASC LIMIT 1000'
+const MINE_SQL =
+  'SELECT id FROM comments WHERE post_id = $1 AND reader_id = $2 AND deleted_at IS NULL ORDER BY id ASC LIMIT 1000'
 
-/** Ids of the Reader's own comments on one article. Private: never cache or expose it publicly. */
+/** Ids of the Reader's own live comments on one article. Private: never cache or expose it publicly. */
 export async function listOwnCommentIds(readerId: number | string, postId: number): Promise<number[]> {
   const pool = await getPool()
   const result = await pool.query<{ id: number }>(MINE_SQL, [postId, readerId])
@@ -52,16 +68,18 @@ export function normaliseCommentBody(raw: string, max: number = config.commentMa
   return body
 }
 
-type ViewRow = Parameters<typeof toCommentView>[0]
-
-const VIEW_BY_ID_SQL = `SELECT c.id, c.post_id, c.parent_id, c.body, c.created_at, c.edited_at, r.display_name, r.avatar_id
+const VIEW_BY_ID_SQL = `SELECT ${COMMENT_COLUMNS}
 FROM comments c LEFT JOIN readers r ON r.id = c.reader_id WHERE c.id = $1`
 
 async function readView(client: Queryable, id: number): Promise<CommentView> {
-  const result = await client.query<ViewRow>(VIEW_BY_ID_SQL, [id])
+  const result = await client.query<CommentRow>(VIEW_BY_ID_SQL, [id])
   const row = result.rows[0]
   if (!row) throw new HttpError(404, 'not found')
   return toCommentView(row)
+}
+
+function isFkViolation(error: unknown): boolean {
+  return error !== null && typeof error === 'object' && (error as { code?: unknown }).code === FK_VIOLATION
 }
 
 export type CreateCommentArgs = {
@@ -76,84 +94,147 @@ export async function createComment(args: CreateCommentArgs): Promise<CommentVie
   const post = await getPublishedPostRef(args.postId)
   if (!post) throw new HttpError(404, 'not found')
 
-  const view = await withTransaction(async (client) => {
-    let parentReaderId: number | null = null
-    if (args.parentId !== undefined) {
-      const parent = await client.query<{ post_id: number | null; parent_id: number | null; reader_id: number | null }>(
-        'SELECT post_id, parent_id, reader_id FROM comments WHERE id = $1',
-        [args.parentId],
+  let view: CommentView
+  try {
+    view = await withTransaction(async (client) => {
+      let parentReaderId: number | null = null
+      if (args.parentId !== undefined) {
+        // FOR SHARE: a concurrent delete of the parent waits for this insert (and then sees the reply),
+        // or this read waits for the delete (and then sees the parent gone or soft-deleted).
+        const parent = await client.query<{
+          post_id: number | null
+          parent_id: number | null
+          reader_id: number | null
+          deleted_at: Date | string | null
+        }>('SELECT post_id, parent_id, reader_id, deleted_at FROM comments WHERE id = $1 FOR SHARE', [args.parentId])
+        const row = parent.rows[0]
+        if (!row) throw new HttpError(400, 'the parent comment does not exist')
+        if (row.deleted_at !== null) throw new HttpError(400, PARENT_GONE)
+        if (row.parent_id !== null) throw new HttpError(400, 'replies are allowed on top-level comments only')
+        if (row.post_id !== args.postId) throw new HttpError(400, 'the parent comment belongs to a different post')
+        parentReaderId = row.reader_id
+      }
+
+      const inserted = await client.query<{ id: number }>(
+        `INSERT INTO comments (post_id, reader_id, parent_id, body, updated_at, created_at)
+         VALUES ($1, $2, $3, $4, now(), now()) RETURNING id`,
+        [args.postId, args.readerId, args.parentId ?? null, body],
       )
-      const row = parent.rows[0]
-      if (!row) throw new HttpError(400, 'the parent comment does not exist')
-      if (row.parent_id !== null) throw new HttpError(400, 'replies are allowed on top-level comments only')
-      if (row.post_id !== args.postId) throw new HttpError(400, 'the parent comment belongs to a different post')
-      parentReaderId = row.reader_id
-    }
+      const id = inserted.rows[0]?.id
+      if (id === undefined) throw new Error('comment insert returned no row')
 
-    const inserted = await client.query<{ id: number }>(
-      `INSERT INTO comments (post_id, reader_id, parent_id, body, updated_at, created_at)
-       VALUES ($1, $2, $3, $4, now(), now()) RETURNING id`,
-      [args.postId, args.readerId, args.parentId ?? null, body],
-    )
-    const id = inserted.rows[0]?.id
-    if (id === undefined) throw new Error('comment insert returned no row')
-
-    // A reply notifies the parent comment's Reader. A top-level comment notifies nobody (the author is
-    // the Editor). Never when the actor is the recipient (10.13).
-    if (args.parentId !== undefined) {
-      const plan = planNotification({
-        type: 'reply',
-        actorId: args.readerId,
-        recipientId: parentReaderId,
-        postId: args.postId,
-        commentId: id,
-      })
-      await insertNotification(client, plan, (await getFeatures()).notifications)
-    }
-    return readView(client, id)
-  })
+      // A reply notifies the parent comment's Reader. A top-level comment notifies nobody (the author is
+      // the Editor). Never when the actor is the recipient (10.13).
+      if (args.parentId !== undefined) {
+        const plan = planNotification({
+          type: 'reply',
+          actorId: args.readerId,
+          recipientId: parentReaderId,
+          postId: args.postId,
+          commentId: id,
+        })
+        await insertNotification(client, plan, (await getFeatures()).notifications)
+      }
+      return readView(client, id)
+    })
+  } catch (error) {
+    // Safety net: the parent row vanished between the check and the insert.
+    if (args.parentId !== undefined && isFkViolation(error)) throw new HttpError(400, PARENT_GONE)
+    throw error
+  }
   await refreshArticle(args.postId)
   return view
 }
 
-async function requireOwned(client: Queryable, id: number, readerId: number | string): Promise<{ postId: number }> {
-  const found = await client.query<{ reader_id: number | null; post_id: number }>(
-    'SELECT reader_id, post_id FROM comments WHERE id = $1',
-    [id],
-  )
+type OwnedRow = { postId: number; parentId: number | null; body: string }
+
+/**
+ * Locks the Reader's own live comment for the rest of the transaction. 404 when it does not exist or
+ * is already soft-deleted, 403 when it belongs to someone else.
+ */
+async function requireOwned(client: Queryable, id: number, readerId: number | string): Promise<OwnedRow> {
+  const found = await client.query<{
+    reader_id: number | null
+    post_id: number
+    parent_id: number | null
+    body: string
+    deleted_at: Date | string | null
+  }>('SELECT reader_id, post_id, parent_id, body, deleted_at FROM comments WHERE id = $1 FOR UPDATE', [id])
   const row = found.rows[0]
-  if (!row) throw new HttpError(404, 'not found')
+  if (!row || row.deleted_at !== null) throw new HttpError(404, 'not found')
   if (row.reader_id === null || String(row.reader_id) !== String(readerId)) throw new Forbidden()
-  return { postId: row.post_id }
+  return { postId: row.post_id, parentId: row.parent_id, body: row.body }
 }
 
 export async function editComment(readerId: number | string, id: number, rawBody: string): Promise<CommentView> {
   const body = normaliseCommentBody(rawBody)
+  let changed = false
   const view = await withTransaction(async (client) => {
-    await requireOwned(client, id, readerId)
-    await client.query('UPDATE comments SET body = $1, edited_at = now(), updated_at = now() WHERE id = $2 AND reader_id = $3', [
-      body,
-      id,
-      readerId,
-    ])
+    const owned = await requireOwned(client, id, readerId)
+    // Unchanged text: no write, so the comment is not marked "edited".
+    if (owned.body !== body) {
+      changed = true
+      await client.query('UPDATE comments SET body = $1, edited_at = now(), updated_at = now() WHERE id = $2', [body, id])
+    }
     return readView(client, id)
   })
-  await refreshArticle(Number(view.postId))
+  if (changed) await refreshArticle(Number(view.postId))
   return view
 }
 
-/** Deletes the comment, its replies and every notification that references them, atomically. */
-export async function deleteComment(readerId: number | string, id: number): Promise<void> {
-  let postId: number
+export type DeleteCommentResult = {
+  /** `soft`: kept as "deleted" because it has replies. `hard`: removed. */
+  deleted: 'soft' | 'hard'
+  /** Id of a soft-deleted parent that was removed because its last reply went with this delete. */
+  parentRemoved?: string
+}
+
+async function hardDelete(client: Queryable, id: number): Promise<void> {
+  await client.query('DELETE FROM notifications WHERE comment_id = $1', [id])
+  await client.query('DELETE FROM comments WHERE id = $1', [id])
+}
+
+async function countReplies(client: Queryable, parentId: number): Promise<number> {
+  const result = await client.query<{ n: string | number }>('SELECT count(*) AS n FROM comments WHERE parent_id = $1', [
+    parentId,
+  ])
+  return Number(result.rows[0]?.n ?? 0)
+}
+
+/** Deletes the Reader's own comment as described in the module header, atomically. */
+export async function deleteComment(readerId: number | string, id: number): Promise<DeleteCommentResult> {
+  let postId = 0
+  let result: DeleteCommentResult
   try {
-    postId = await withTransaction(async (client) => {
+    result = await withTransaction(async (client) => {
       const owned = await requireOwned(client, id, readerId)
-      const replies = await client.query<{ id: number }>('SELECT id FROM comments WHERE parent_id = $1', [id])
-      const ids = [id, ...replies.rows.map((row) => row.id)]
-      await client.query('DELETE FROM notifications WHERE comment_id = ANY($1::int[])', [ids])
-      await client.query('DELETE FROM comments WHERE parent_id = $1', [id])
-      await client.query('DELETE FROM comments WHERE id = $1 AND reader_id = $2', [id, readerId])
-      return owned.postId
+      postId = owned.postId
+
+      if (owned.parentId === null) {
+        if ((await countReplies(client, id)) > 0) {
+          await client.query('DELETE FROM notifications WHERE comment_id = $1', [id])
+          await client.query(
+            "UPDATE comments SET body = '', edited_at = NULL, deleted_at = now(), updated_at = now() WHERE id = $1",
+            [id],
+          )
+          return { deleted: 'soft' as const }
+        }
+        await hardDelete(client, id)
+        return { deleted: 'hard' as const }
+      }
+
+      // A reply: remove it, then the parent too if it is soft-deleted and now has no replies.
+      await hardDelete(client, id)
+      const parent = await client.query<{ deleted_at: Date | string | null }>(
+        'SELECT deleted_at FROM comments WHERE id = $1 FOR UPDATE',
+        [owned.parentId],
+      )
+      const parentRow = parent.rows[0]
+      if (parentRow && parentRow.deleted_at !== null && (await countReplies(client, owned.parentId)) === 0) {
+        await hardDelete(client, owned.parentId)
+        return { deleted: 'hard' as const, parentRemoved: String(owned.parentId) }
+      }
+      return { deleted: 'hard' as const }
     })
   } catch (error) {
     if (error instanceof HttpError) throw error
@@ -161,4 +242,5 @@ export async function deleteComment(readerId: number | string, id: number): Prom
     throw new HttpError(500, 'deletion failed')
   }
   await refreshArticle(postId)
+  return result
 }

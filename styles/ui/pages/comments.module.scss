@@ -140,6 +140,19 @@
   color: var(--text);
 }
 
+/* "Author" badge next to the blog author's name (Readers `isAuthor`). */
+.authorBadge {
+  align-self: center;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+  font-size: var(--text-xs);
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
 .you {
   font-weight: 400;
   color: var(--text-muted);
@@ -152,6 +165,25 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   color: var(--text);
+}
+
+/* Soft-deleted top-level comment kept for its replies. */
+.itemDeleted {
+  opacity: 0.8;
+}
+
+.deletedAvatar {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px dashed var(--border-strong, var(--border));
+  background: var(--surface-2);
+}
+
+.bodyDeleted {
+  font-style: italic;
+  color: var(--text-muted);
 }
 
 .actions {

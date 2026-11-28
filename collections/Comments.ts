@@ -58,5 +58,13 @@ export const Comments: CollectionConfig = {
       maxLength: config.commentMaxLength,
     },
     { name: 'editedAt', type: 'date' },
+    {
+      // Set when the author deletes a top-level comment that still has replies: the body is cleared and
+      // the comment shows as "deleted" so the replies keep their thread. Removed for good with its last reply.
+      name: 'deletedAt',
+      type: 'date',
+      index: true,
+      admin: { readOnly: true, description: 'Set when the author deleted this comment while it had replies.' },
+    },
   ],
 }

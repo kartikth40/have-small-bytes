@@ -333,6 +333,10 @@ export interface Reader {
         | 'avatar-12'
       )
     | null;
+  /**
+   * Shows an "Author" badge on this reader’s comments and replies. Use it for your own reader account.
+   */
+  isAuthor?: boolean | null;
   failedAttempts?: number | null;
   lockedUntil?: string | null;
   otpHash?: string | null;
@@ -352,6 +356,10 @@ export interface Comment {
   parent?: (number | null) | Comment;
   body: string;
   editedAt?: string | null;
+  /**
+   * Set when the author deleted this comment while it had replies.
+   */
+  deletedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -764,6 +772,7 @@ export interface ReadersSelect<T extends boolean = true> {
   displayName?: T;
   passwordHash?: T;
   avatarId?: T;
+  isAuthor?: T;
   failedAttempts?: T;
   lockedUntil?: T;
   otpHash?: T;
@@ -782,6 +791,7 @@ export interface CommentsSelect<T extends boolean = true> {
   parent?: T;
   body?: T;
   editedAt?: T;
+  deletedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

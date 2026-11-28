@@ -9,9 +9,7 @@ import { JsonLd } from '@/components/JsonLd'
 import { ListingBody } from '@/components/taxonomy/ListingBody'
 import { SubcategoryChips } from '@/components/taxonomy/SubcategoryChips'
 import { TaxonomyHeader } from '@/components/taxonomy/TaxonomyHeader'
-import { TopicsAside } from '@/components/taxonomy/TopicsAside'
 import { PageContent } from '@/components/home/PageContent'
-import styles from '@/styles/ui/pages/taxonomy.module.scss'
 
 const basePath = (slug: string) => `/category/${encodeURIComponent(slug)}`
 const pagePath = (slug: string, page: number) => (page <= 1 ? basePath(slug) : `${basePath(slug)}/page/${page}`)
@@ -51,10 +49,11 @@ export async function CategoryListing({ slug, page }: { slug: string; page: numb
     ...breadcrumbs.map((c) => ({ name: c.name, href: basePath(c.slug) })),
   ]
   const count = result.totalDocs
-  const aside = <TopicsAside currentSlug={category.slug} />
 
+  // Same layout as the home page: header and list in the main column, full-height side panel
+  // with this category highlighted in Topics.
   return (
-    <div className="page">
+    <PageContent currentSlug={category.slug}>
       <JsonLd data={breadcrumbLd(crumbs.map((c) => ({ name: c.name, path: c.href })))} />
       <TaxonomyHeader
         crumbs={crumbs}
@@ -65,26 +64,17 @@ export async function CategoryListing({ slug, page }: { slug: string; page: numb
       >
         <SubcategoryChips items={children} />
       </TaxonomyHeader>
-      <div className={styles.body}>
-        {count === 0 ? (
-          <PageContent aside={aside}>
-            <EmptyState
-              message={`No articles in ${category.name} yet`}
-              linkHref="/"
-              linkLabel="Browse all articles"
-            />
-          </PageContent>
-        ) : (
-          <ListingBody
-            posts={result.items}
-            page={page}
-            totalPages={pages}
-            hrefFor={(n) => pagePath(slug, n)}
-            label={`${category.name} pages`}
-            aside={aside}
-          />
-        )}
-      </div>
-    </div>
+      {count === 0 ? (
+        <EmptyState message={`No articles in ${category.name} yet`} linkHref="/" linkLabel="Browse all articles" />
+      ) : (
+        <ListingBody
+          posts={result.items}
+          page={page}
+          totalPages={pages}
+          hrefFor={(n) => pagePath(slug, n)}
+          label={`${category.name} pages`}
+        />
+      )}
+    </PageContent>
   )
 }

@@ -2,20 +2,27 @@ import type { ReactNode } from 'react'
 import Link from 'next/link'
 
 import { getCategoryTree, listPosts, type PostCard as PostCardData, type PostStatsView } from '@/lib/cal'
-import { PostCard } from '@/components/PostCard'
 import { CategoryDot } from '@/components/ui/CategoryDot'
 import styles from '@/styles/ui/pages/home.module.scss'
 
 /**
- * Topics list only (all categories with their children). Used by the default aside and the home page.
- * `compact` (home side panel): short names, 12 px text and icons.
+ * Topics list (all categories with their children).
+ * `compact` (side panel): short names, 12 px text and icons. `currentSlug` marks the open category.
  */
-export async function TopicsWidget({ compact = false }: { compact?: boolean } = {}) {
+export async function TopicsWidget({ compact = false, currentSlug }: { compact?: boolean; currentSlug?: string } = {}) {
   const tree = await getCategoryTree()
   if (tree.length === 0) return null
-  const linkClass = compact ? `${styles.topicLink} ${styles.topicLinkSm}` : styles.topicLink
   const iconSize = compact ? 12 : 14
   const label = (c: { name: string; shortName: string | null }) => (compact ? (c.shortName ?? c.name) : c.name)
+  const cls = (slug: string, child: boolean) =>
+    [
+      styles.topicLink,
+      compact ? styles.topicLinkSm : '',
+      child ? styles.child : '',
+      slug === currentSlug ? styles.topicActive : '',
+    ]
+      .filter(Boolean)
+      .join(' ')
 
   return (
     <nav aria-labelledby="aside-topics">
@@ -25,7 +32,12 @@ export async function TopicsWidget({ compact = false }: { compact?: boolean } = 
       <ul className={styles.widgetList}>
         {tree.flatMap((cat) => [
           <li key={cat.id}>
-            <Link href={`/category/${cat.slug}`} className={linkClass} title={compact ? cat.name : undefined}>
+            <Link
+              href={`/category/${encodeURIComponent(cat.slug)}`}
+              className={cls(cat.slug, false)}
+              title={compact ? cat.name : undefined}
+              aria-current={cat.slug === currentSlug ? 'page' : undefined}
+            >
               <CategoryDot color={cat.color} slug={cat.slug} icon={cat.icon} size={iconSize} />
               {label(cat)}
             </Link>
@@ -33,9 +45,10 @@ export async function TopicsWidget({ compact = false }: { compact?: boolean } = 
           ...cat.children.map((child) => (
             <li key={child.id}>
               <Link
-                href={`/category/${child.slug}`}
-                className={`${linkClass} ${styles.child}`}
+                href={`/category/${encodeURIComponent(child.slug)}`}
+                className={cls(child.slug, true)}
                 title={compact ? child.name : undefined}
+                aria-current={child.slug === currentSlug ? 'page' : undefined}
               >
                 <CategoryDot color={child.color} slug={child.slug} icon={child.icon} size={iconSize} />
                 {label(child)}
@@ -90,6 +103,30 @@ export function PopularWidget({
   )
 }
 
+/** The newest articles, as compact title links (same look as Popular, without numbers). */
+export async function LatestWidget({ limit = 5 }: { limit?: number } = {}) {
+  const recent = await listPosts({ page: 1 })
+  const posts = recent.items.slice(0, limit)
+  if (posts.length === 0) return null
+
+  return (
+    <section aria-labelledby="aside-latest">
+      <h2 id="aside-latest" className={styles.widgetTitle}>
+        Latest
+      </h2>
+      <ul className={styles.popularList}>
+        {posts.map((post) => (
+          <li key={post.id}>
+            <Link href={`/post/${post.slug}`} className={`${styles.popularLink} clamp-2`}>
+              {post.title}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 /** RSS link for the side panel. */
 export function SubscribeWidget() {
   return (
@@ -118,40 +155,36 @@ export function SubscribeWidget() {
   )
 }
 
-async function LatestWidget() {
-  const recent = await listPosts({ page: 1 })
-  const posts = recent.items.slice(0, 3)
-  if (posts.length === 0) return null
-
-  return (
-    <section aria-labelledby="aside-latest">
-      <h2 id="aside-latest" className={styles.widgetTitle}>
-        Latest
-      </h2>
-      <div className={styles.latestList}>
-        {posts.map((post) => (
-          <PostCard key={post.id} post={post} variant="compact" headingLevel={3} />
-        ))}
-      </div>
-    </section>
-  )
-}
-
 /**
- * Two-column layout: main column and a 280 px aside that sticks under the header from 1024 px.
- * Without `aside` it renders the default Topics and Latest widgets.
+ * Page layout shared by the home page and every listing page (all articles, category, tag,
+ * search): main column plus the full-height side panel that runs down to the footer, with its
+ * content sticky under the header (from 1024 px; hidden below).
+ *
+ * Without `aside` the panel shows Topics (compact, `currentSlug` highlighted), Latest and Subscribe.
  */
-export function PageContent({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
+export function PageContent({
+  children,
+  aside,
+  currentSlug,
+}: {
+  children: ReactNode
+  aside?: ReactNode
+  currentSlug?: string
+}) {
   return (
-    <div className={`page section ${styles.layout}`}>
-      <div className={styles.main}>{children}</div>
-      <aside className={styles.aside} aria-label="Sidebar">
-        {aside ?? (
-          <>
-            <TopicsWidget />
-            <LatestWidget />
-          </>
-        )}
+    // data-layout="home": base.scss drops the footer's top margin so the panel meets the footer.
+    <div className={`page ${styles.homeLayout}`} data-layout="home">
+      <div className={`${styles.homeMain} stack-6`}>{children}</div>
+      <aside className={styles.panel} aria-label="Sidebar">
+        <div className={styles.panelInner}>
+          {aside ?? (
+            <>
+              <TopicsWidget compact currentSlug={currentSlug} />
+              <LatestWidget />
+              <SubscribeWidget />
+            </>
+          )}
+        </div>
       </aside>
     </div>
   )

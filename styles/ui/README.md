@@ -97,7 +97,7 @@ Palette (10, very subtle tints): `blue, teal, amber, indigo, rose, plum, terraco
 - Payload: `Categories.color` select field (default `slate`, admin description "Badge colour on the site").
 - CAL: `CategoryView.color: CategoryColor` is always set. When the stored value is missing, `lib/cal/dto.ts` picks a palette entry from a hash of the slug.
 - CSS: put `data-cat-color="<name>"` on any element and read `--cat-icon` inside it (light and dark values in `categories.scss`). Only icons are coloured; badges and the category page header use neutral tokens.
-- `components/ui/CategoryBadge.tsx`: `CategoryBadge({ category: { name, slug, color }, size?: 'sm' | 'md', asLink?: boolean })`. Pill with dot and name, links to `/category/<slug>`. Use `asLink={false}` inside an element that is already a link (no nested anchors).
+- `components/ui/CategoryBadge.tsx`: `CategoryBadge({ category: { name, slug, color }, size?: 'sm' | 'md', asLink?: boolean })`. Pill with dot and name, links to `/category/<slug>`. Inside a card whose title link covers the whole card, wrap the badge in the card's `badgeSlot` (position relative, z-index 1) so it stays a separate, clickable link. Use `asLink={false}` only inside an element that is itself a link (no nested anchors).
 - `components/ui/CategoryDot.tsx`: `CategoryDot({ color?, slug?, icon?, size? })`, kept for compatibility: renders `CategoryIcon` (14 px). Always next to the category name.
 - Both are server-safe (no hooks) and can also be used in client components. Colour is never the only signal: the name is always present.
 

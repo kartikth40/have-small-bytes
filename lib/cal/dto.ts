@@ -65,6 +65,7 @@ export type ReaderInput = {
   id?: Id
   displayName?: string | null
   avatarId?: string | null
+  isAuthor?: boolean | null
 }
 
 export type CommentInput = {
@@ -75,6 +76,7 @@ export type CommentInput = {
   body: string
   createdAt: DateLike
   editedAt?: DateLike
+  deletedAt?: DateLike
 }
 
 export type PostInput = {
@@ -205,16 +207,24 @@ export function toPostView(input: PostInput): PostView {
 /** Reader exposes displayName and avatarId only (10.16). */
 export function toCommentView(input: CommentInput): CommentView {
   const reader = isObject(input.reader) ? input.reader : null
-  return {
+  const base = {
     id: String(input.id),
     postId: refId(input.post) ?? '',
     parentId: refId(input.parent),
-    body: input.body,
     createdAt: toIso(input.createdAt) ?? '',
+  }
+  if (toIso(input.deletedAt) !== null) {
+    return { ...base, body: '', editedAt: null, deleted: true, author: { displayName: 'Deleted', avatarId: null, isAuthor: false } }
+  }
+  return {
+    ...base,
+    body: input.body,
     editedAt: toIso(input.editedAt),
+    deleted: false,
     author: {
       displayName: reader?.displayName ?? 'Deleted reader',
       avatarId: reader?.avatarId ?? null,
+      isAuthor: reader?.isAuthor === true,
     },
   }
 }

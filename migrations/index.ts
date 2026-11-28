@@ -4,6 +4,7 @@ import * as migration_20261127_174657 from './20261127_174657';
 import * as migration_20261127_201631_category_icon_and_palette from './20261127_201631_category_icon_and_palette';
 import * as migration_20261128_131531_demo_posts from './20261128_131531_demo_posts';
 import * as migration_20261128_142208_feature_switches from './20261128_142208_feature_switches';
+import * as migration_20261128_151637_comment_soft_delete from './20261128_151637_comment_soft_delete';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261128_142208_feature_switches.up,
     down: migration_20261128_142208_feature_switches.down,
-    name: '20261128_142208_feature_switches'
+    name: '20261128_142208_feature_switches',
+  },
+  {
+    up: migration_20261128_151637_comment_soft_delete.up,
+    down: migration_20261128_151637_comment_soft_delete.down,
+    name: '20261128_151637_comment_soft_delete'
   },
 ];

@@ -90,7 +90,12 @@ export function PostCard({ post, stats, eager = false, headingLevel = 2, variant
           {post.excerpt ? <p className={styles.excerpt}>{post.excerpt}</p> : null}
           <div className={styles.metaLine}>
             <Meta post={post} stats={stats} />
-            {cat ? <CategoryBadge category={cat} asLink={false} /> : null}
+            {/* A real link, lifted above the row's full-card title link (badgeSlot z-index). */}
+            {cat ? (
+              <span className={styles.badgeSlot}>
+                <CategoryBadge category={cat} />
+              </span>
+            ) : null}
           </div>
         </div>
       </article>

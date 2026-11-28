@@ -158,6 +158,13 @@
     gap: var(--space-1) var(--space-3);
   }
 
+  // The category badge stays clickable above the full-row title link (`.title a::after`).
+  .badgeSlot {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+  }
+
   // Narrow phones: smaller thumbnail so the text keeps most of the width.
   @media (max-width: 479px) {
     gap: var(--space-3);

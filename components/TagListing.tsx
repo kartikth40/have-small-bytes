@@ -9,8 +9,6 @@ import { JsonLd } from '@/components/JsonLd'
 import { PageContent } from '@/components/home/PageContent'
 import { ListingBody } from '@/components/taxonomy/ListingBody'
 import { TaxonomyHeader } from '@/components/taxonomy/TaxonomyHeader'
-import { TopicsAside } from '@/components/taxonomy/TopicsAside'
-import styles from '@/styles/ui/pages/taxonomy.module.scss'
 
 /** A tag with fewer than two published articles is noindex (1.9). */
 const MIN_INDEXABLE_ARTICLES = 2
@@ -43,10 +41,10 @@ export async function TagListing({ slug, page }: { slug: string; page: number })
     { name: `#${tag.name}`, href: basePath(slug) },
   ]
   const count = result.totalDocs
-  const aside = <TopicsAside />
 
+  // Same layout as the home page: header and list in the main column, full-height side panel.
   return (
-    <div className="page">
+    <PageContent>
       <JsonLd data={breadcrumbLd(crumbs.map((c) => ({ name: c.name, path: c.href })))} />
       <TaxonomyHeader
         crumbs={crumbs}
@@ -55,22 +53,17 @@ export async function TagListing({ slug, page }: { slug: string; page: number })
         description={tag.description}
         meta={`${count} ${count === 1 ? 'article' : 'articles'}`}
       />
-      <div className={styles.body}>
-        {count === 0 ? (
-          <PageContent aside={aside}>
-            <EmptyState message="No articles are published with this tag yet." linkHref="/" linkLabel="Browse all articles" />
-          </PageContent>
-        ) : (
-          <ListingBody
-            posts={result.items}
-            page={page}
-            totalPages={pages}
-            hrefFor={(n) => pagePath(slug, n)}
-            label={`${tag.name} pages`}
-            aside={aside}
-          />
-        )}
-      </div>
-    </div>
+      {count === 0 ? (
+        <EmptyState message="No articles are published with this tag yet." linkHref="/" linkLabel="Browse all articles" />
+      ) : (
+        <ListingBody
+          posts={result.items}
+          page={page}
+          totalPages={pages}
+          hrefFor={(n) => pagePath(slug, n)}
+          label={`${tag.name} pages`}
+        />
+      )}
+    </PageContent>
   )
 }

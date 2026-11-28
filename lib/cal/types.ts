@@ -79,7 +79,11 @@ export type PostView = PostCard & {
   seo: { metaTitle: string | null; metaDescription: string | null; image: MediaView | null }
 }
 
-/** Public comment author data: displayName and avatarId only (10.16). */
+/**
+ * Public comment author data: displayName and avatarId only (10.16).
+ * `deleted`: a top-level comment removed by its author while it still had replies. It keeps its place
+ * in the thread with an empty body and an anonymous author.
+ */
 export type CommentView = {
   id: string
   postId: string
@@ -87,7 +91,9 @@ export type CommentView = {
   body: string
   createdAt: string
   editedAt: string | null
-  author: { displayName: string; avatarId: string | null }
+  deleted: boolean
+  /** `isAuthor`: the Editor marked this Reader as the blog author (public "Author" badge). */
+  author: { displayName: string; avatarId: string | null; isAuthor: boolean }
 }
 
 export type CategoryDetail = {

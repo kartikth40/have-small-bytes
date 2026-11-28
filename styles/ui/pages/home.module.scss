@@ -149,34 +149,7 @@
   gap: var(--space-2);
 }
 
-// ---- two-column layout ----
-
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-8);
-  align-items: start;
-
-  @media (min-width: 1024px) {
-    grid-template-columns: minmax(0, 1fr) 280px;
-  }
-}
-
-.main {
-  min-width: 0;
-}
-
-.aside {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-  min-width: 0;
-
-  @media (min-width: 1024px) {
-    position: sticky;
-    top: calc(var(--header-height) + var(--space-6));
-  }
-}
+// ---- side panel widgets (home and every listing page, components/home/PageContent.tsx) ----
 
 .widgetTitle {
   margin: 0 0 var(--space-2);
@@ -290,7 +263,10 @@
   }
 }
 
-.latestList > * {
-  position: relative;
-  border-bottom: 1px solid var(--border);
+// The category page being viewed, in the side panel's Topics list.
+.topicActive,
+.topicActive.topicLinkSm {
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 500;
 }

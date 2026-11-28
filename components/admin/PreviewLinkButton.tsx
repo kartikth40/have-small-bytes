@@ -3,6 +3,8 @@
 import { useDocumentInfo } from '@payloadcms/ui'
 import { useState } from 'react'
 
+import { failureMessage, postJson } from '../../lib/http/client'
+
 /** Admin UI field: requests a signed Draft_Preview_Link and shows it with a copy action. */
 export default function PreviewLinkButton() {
   const { id } = useDocumentInfo()
@@ -17,22 +19,14 @@ export default function PreviewLinkButton() {
   async function generate() {
     setBusy(true)
     setMessage(null)
-    try {
-      const res = await fetch('/api/preview-link', {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ postId: String(id) }),
-      })
-      if (!res.ok) throw new Error(String(res.status))
-      const data = (await res.json()) as { url: string }
-      setUrl(data.url)
+    const result = await postJson<{ url?: string }>('/api/preview-link', { postId: String(id) })
+    setBusy(false)
+    if (result.ok && typeof result.data?.url === 'string') {
+      setUrl(result.data.url)
       setMessage('Link valid for 60 minutes.')
-    } catch {
+    } else {
       setUrl(null)
-      setMessage('Could not create a preview link.')
-    } finally {
-      setBusy(false)
+      setMessage(result.failure ? failureMessage(result.failure) : 'Could not create a preview link.')
     }
   }
 

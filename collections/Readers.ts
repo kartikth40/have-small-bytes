@@ -24,7 +24,7 @@ const lowercaseEmail: CollectionBeforeValidateHook = ({ data }) => {
 /** Reader accounts. Not a Payload auth collection: NextAuth owns sessions (design section 8). */
 export const Readers: CollectionConfig = {
   slug: 'readers',
-  admin: { useAsTitle: 'displayName', defaultColumns: ['displayName', 'email', 'createdAt'] },
+  admin: { useAsTitle: 'displayName', defaultColumns: ['displayName', 'email', 'isAuthor', 'createdAt'] },
   access: {
     create: system,
     read: isEditor,
@@ -47,6 +47,19 @@ export const Readers: CollectionConfig = {
       name: 'avatarId',
       type: 'select',
       options: AVATAR_IDS.map((id) => ({ label: id, value: id })),
+    },
+    {
+      // Public "Author" badge on this Reader's comments. Only the Editor can set it, in the admin:
+      // field access drops the value from every other create or update (sign-up, profile edits).
+      name: 'isAuthor',
+      label: 'Author',
+      type: 'checkbox',
+      defaultValue: false,
+      access: { create: isEditorField, update: isEditorField },
+      admin: {
+        position: 'sidebar',
+        description: 'Shows an "Author" badge on this reader’s comments and replies. Use it for your own reader account.',
+      },
     },
     { name: 'failedAttempts', type: 'number', defaultValue: 0, min: 0, access: secretAccess },
     { name: 'lockedUntil', type: 'date', access: secretAccess },

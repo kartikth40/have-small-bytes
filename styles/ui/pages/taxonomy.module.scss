@@ -44,13 +44,6 @@
   list-style: none;
 }
 
-.body {
-  padding-block: var(--space-6) var(--space-12);
-}
-
-.body :global(.empty) {
-  margin-block: var(--space-6);
-}
 
 /* Breadcrumbs */
 .crumbList {
@@ -84,61 +77,6 @@
 
 .crumbCurrent {
   color: var(--text);
-}
-
-/* Aside topics */
-.topics {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.topicsTitle {
-  margin: 0 0 var(--space-2);
-  font-size: var(--text-xs);
-  line-height: var(--leading-xs);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: var(--text-muted);
-  font-weight: 500;
-}
-
-// Compact, neutral list: 13 px names, 12 px children, ~6 px vertical padding, 14 px icons.
-.topic {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 6px var(--space-2);
-  border-radius: var(--radius-sm);
-  font-size: 13px;
-  line-height: 20px;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.topic:hover,
-.topic:focus-visible {
-  background: var(--surface-2);
-  color: var(--text);
-  text-decoration: none;
-}
-
-.topicActive {
-  background: var(--surface-2);
-  color: var(--text);
-  font-weight: 500;
-}
-
-.topicChild {
-  padding-left: var(--space-6);
-  font-size: 12px;
-  line-height: 18px;
-}
-
-@media (pointer: coarse) {
-  .topic {
-    min-height: var(--tap);
-  }
 }
 
 /* Search */

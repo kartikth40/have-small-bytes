@@ -1,6 +1,10 @@
-// react-toastify (v9) restyled with the design tokens. The container always renders the "light"
+// react-toastify (v11) restyled with the design tokens. The container always renders the "light"
 // theme; every colour comes from the CSS custom properties, so it follows <html data-theme> with
-// no JavaScript. Imported after react-toastify/dist/ReactToastify.css.
+// no JavaScript. Imported after react-toastify/dist/ReactToastify.css. Icons and the close button
+// are custom (components/ClientToastContainer.tsx).
+//
+// Look: a compact card with a thin coloured stripe on the left, the icon in a tinted circle, a
+// small ghost close button and a 2 px progress line with no track.
 
 .Toastify {
   --toastify-color-light: var(--surface-2);
@@ -11,67 +15,155 @@
   --toastify-color-success: var(--success);
   --toastify-color-warning: var(--warning);
   --toastify-color-error: var(--danger);
-  --toastify-icon-color-info: var(--accent);
-  --toastify-icon-color-success: var(--success);
-  --toastify-icon-color-warning: var(--warning);
-  --toastify-icon-color-error: var(--danger);
   --toastify-color-progress-light: var(--accent);
   --toastify-color-progress-dark: var(--accent);
+  --toastify-color-progress-bgo: 0;
   --toastify-toast-width: 360px;
-  --toastify-toast-min-height: 48px;
+  --toastify-toast-min-height: 0px;
+  --toastify-toast-padding: 0px;
+  --toastify-toast-bd-radius: var(--radius-md);
+  --toastify-toast-offset: var(--space-4);
   --toastify-font-family: var(--font-ui);
   --toastify-z-index: var(--z-toast);
 
+  // Per-type colour, used by the stripe, the icon and the progress line.
   .Toastify__toast {
-    min-height: 48px;
+    --toast-tone: var(--text-muted);
+  }
+  .Toastify__toast--info {
+    --toast-tone: var(--accent);
+  }
+  .Toastify__toast--success {
+    --toast-tone: var(--success);
+  }
+  .Toastify__toast--warning {
+    --toast-tone: var(--warning);
+  }
+  .Toastify__toast--error {
+    --toast-tone: var(--danger);
+  }
+
+  .Toastify__toast {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 0;
     margin-bottom: var(--space-2);
-    padding: var(--space-3);
-    border: 1px solid var(--border-strong);
+    padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4);
+    overflow: hidden;
+    border: 1px solid var(--border);
     border-radius: var(--radius-md);
     background: var(--surface-2);
     color: var(--text);
     box-shadow: var(--shadow-popover);
     font-family: var(--font-ui);
-    font-size: var(--text-base);
-    line-height: var(--leading-base);
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+
+    // Left stripe in the type colour.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 3px;
+      background: var(--toast-tone);
+    }
   }
 
   .Toastify__toast-body {
+    flex: 1;
+    min-width: 0;
     padding: 0;
     margin: 0;
   }
 
-  .Toastify__close-button {
-    align-self: center;
-    color: var(--text-muted);
-    opacity: 1;
+  .Toastify__toast-icon {
+    width: auto;
+    margin-inline-end: 0;
+  }
+
+  .Toastify__toast a {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
 
     &:hover {
-      color: var(--text);
+      color: var(--accent-hover);
     }
   }
 
-  .Toastify__progress-bar {
+  .Toastify__progress-bar--wrp {
     height: 2px;
-    background: var(--accent);
+    border-radius: 0;
   }
 
-  .Toastify__toast--success .Toastify__progress-bar {
-    background: var(--success);
+  .Toastify__progress-bar {
+    background: var(--toast-tone);
+    opacity: 0.6;
   }
 
-  .Toastify__toast--warning .Toastify__progress-bar {
-    background: var(--warning);
+  .Toastify__progress-bar--bg {
+    opacity: 0;
+  }
+}
+
+.toast-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--toast-tone);
+  background: color-mix(in srgb, var(--toast-tone) 14%, transparent);
+}
+
+.toast-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  align-self: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-subtle);
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+
+  &:hover {
+    background: var(--hover);
+    color: var(--text);
   }
 
-  .Toastify__toast--error .Toastify__progress-bar {
-    background: var(--danger);
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
   }
 }
 
 @media (max-width: 480px) {
   .Toastify .Toastify__toast-container {
     width: 100vw;
-    padding: var(--space-3);
+    left: 0;
+    right: 0;
+    padding: 0 var(--space-3) var(--space-3);
+  }
+
+  .Toastify .Toastify__toast {
+    margin-bottom: var(--space-2);
+    border-radius: var(--radius-md);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .Toastify__toast {
+    animation-duration: 1ms !important;
   }
 }

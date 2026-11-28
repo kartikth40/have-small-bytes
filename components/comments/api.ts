@@ -1,5 +1,7 @@
 /** Client-side fetch helper for the reader write endpoints. Never imports server modules. */
 
+import { failureMessage, request, type RequestOptions } from '@/lib/http/client'
+
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; status: number; message: string }
 
 type ErrorBody = { error?: unknown; errors?: unknown }
@@ -12,10 +14,12 @@ function messageFor(status: number, body: ErrorBody | null, retryAfter: string |
     if (reasons.length > 0) return reasons.join('. ')
   }
   if (body && typeof body.error === 'string' && body.error !== '') {
+    // Server messages are lower-case fragments ("the parent comment was deleted").
+    const text = body.error.charAt(0).toUpperCase() + body.error.slice(1)
     if (status === 429 && retryAfter && /^\d+$/.test(retryAfter)) {
-      return `${body.error}. Try again in ${retryAfter} seconds.`
+      return `${text}. Try again in ${retryAfter} seconds.`
     }
-    return body.error
+    return text
   }
   if (status === 401) return 'Sign in to continue.'
   if (status === 403) return 'You are not allowed to do that.'
@@ -23,32 +27,24 @@ function messageFor(status: number, body: ErrorBody | null, retryAfter: string |
   return 'Something went wrong. Try again.'
 }
 
+/** Comments, replies and likes. Built on the shared client (lib/http/client.ts): 15 s timeout, never throws. */
 export async function apiRequest<T>(
   method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
   url: string,
   payload?: unknown,
+  options?: RequestOptions,
 ): Promise<ApiResult<T>> {
-  try {
-    const response = await fetch(url, {
-      method,
-      credentials: 'same-origin',
-      headers: payload === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: payload === undefined ? undefined : JSON.stringify(payload),
-    })
-    if (!response.ok) {
-      let body: ErrorBody | null = null
-      try {
-        body = (await response.json()) as ErrorBody
-      } catch {
-        body = null
-      }
-      return { ok: false, status: response.status, message: messageFor(response.status, body, response.headers.get('Retry-After')) }
+  const result = await request<T>(method, url, payload, options)
+  if (result.failure) return { ok: false, status: 0, message: failureMessage(result.failure) }
+  if (!result.ok) {
+    const body = result.data && typeof result.data === 'object' ? (result.data as ErrorBody) : null
+    return {
+      ok: false,
+      status: result.status,
+      message: messageFor(result.status, body, result.headers?.get('Retry-After') ?? null),
     }
-    if (response.status === 204) return { ok: true, data: undefined as T }
-    return { ok: true, data: (await response.json()) as T }
-  } catch {
-    return { ok: false, status: 0, message: 'Network error. Check your connection and try again.' }
   }
+  return { ok: true, data: result.data as T }
 }
 
 export function signInHref(): string {

@@ -94,8 +94,13 @@ export function CommentSection({ postId, initialComments, maxLength }: CommentSe
       if (c.parentId === null) top.push(c)
       else byParent.set(c.parentId, [...(byParent.get(c.parentId) ?? []), c])
     }
-    return { roots: top, repliesByParent: byParent }
+    // A deleted comment with no replies left has nothing to show.
+    const visibleRoots = top.filter((c) => !c.deleted || (byParent.get(c.id)?.length ?? 0) > 0)
+    return { roots: visibleRoots, repliesByParent: byParent }
   }, [comments])
+
+  // Deleted placeholders are not counted.
+  const liveCount = comments.filter((c) => !c.deleted).length
 
   function isOwn(comment: CommentData): boolean {
     if (!signedIn) return false
@@ -130,6 +135,9 @@ export function CommentSection({ postId, initialComments, maxLength }: CommentSe
   }
 
   async function edit(id: string, body: string): Promise<string | null> {
+    // Unchanged text: close the form without a request (the server would skip it too).
+    const current = comments.find((c) => c.id === id)
+    if (current && current.body === body.trim()) return null
     const result = await apiRequest<CommentData>('PATCH', '/api/comments', { id, body })
     if (!result.ok) return fail(result, 'error_edit')
     setComments((current) => current.map((c) => (c.id === id ? result.data : c)))
@@ -139,10 +147,19 @@ export function CommentSection({ postId, initialComments, maxLength }: CommentSe
   }
 
   async function remove(id: string): Promise<string | null> {
-    const result = await apiRequest<undefined>('DELETE', '/api/comments', { id })
+    const result = await apiRequest<{ deleted: 'soft' | 'hard'; parentRemoved?: string }>('DELETE', '/api/comments', { id })
     if (!result.ok) return fail(result, 'error_dlt')
-    // The server deletes the replies of a deleted top-level comment too.
-    setComments((current) => current.filter((c) => c.id !== id && c.parentId !== id))
+    const { deleted, parentRemoved } = result.data
+    setComments((current) =>
+      deleted === 'soft'
+        ? // Kept as "deleted" so its replies stay in place.
+          current.map((c) =>
+            c.id === id
+              ? { ...c, body: '', editedAt: null, deleted: true, author: { displayName: 'Deleted', avatarId: null, isAuthor: false } }
+              : c,
+          )
+        : current.filter((c) => c.id !== id && c.id !== parentRemoved),
+    )
     toast.success('Comment deleted', { toastId: 'cmt_deleted' })
     router.refresh()
     return null
@@ -152,8 +169,8 @@ export function CommentSection({ postId, initialComments, maxLength }: CommentSe
     <section id={`comment-section-${postId}`} className={styles.section} aria-labelledby="comments-heading">
       <div className={styles.header}>
         <h2 id="comments-heading">Comments</h2>
-        <span className={styles.count} aria-label={`${comments.length} comments`}>
-          {comments.length}
+        <span className={styles.count} aria-label={`${liveCount} comments`}>
+          {liveCount}
         </span>
       </div>
 

@@ -110,7 +110,7 @@ export function LikeButton({ postId, initialCount, showCount = true }: LikeButto
     } else {
       setState(previous)
       publish(previous)
-      toast.error(result.message || 'Something went wrong! Please try again later.')
+      toast.error(result.message || 'Something went wrong! Please try again later.', { toastId: 'like_error' })
     }
   }
 

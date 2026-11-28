@@ -1,5 +1,6 @@
 /** Shared helpers for the reader forms. Browser-side only: it calls the public API routes with fetch. */
 
+import { failureMessage, request, type HttpMethod, type RequestOptions } from '@/lib/http/client'
 import { AVATAR_IDS, readerAvatarSrc } from '@/lib/placeholders'
 
 export type FieldErrors = Record<string, string>
@@ -40,34 +41,28 @@ export function statusMessage(status: number): string {
 }
 
 /** Sends a JSON request to a same-origin API route and normalises the error shapes. */
-export async function sendJson<T = unknown>(url: string, method: string, body?: unknown): Promise<ApiResult<T>> {
-  let response: Response
-  try {
-    response = await fetch(url, {
-      method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    })
-  } catch {
-    return { ok: false, status: 0, fieldErrors: {}, message: 'Network error. Check your connection and try again.' }
-  }
+export async function sendJson<T = unknown>(
+  url: string,
+  method: HttpMethod,
+  body?: unknown,
+  options?: RequestOptions,
+): Promise<ApiResult<T>> {
+  // Shared client (lib/http/client.ts): 15 s timeout, never throws.
+  const result = await request<T>(method, url, body, options)
+  if (result.failure) return { ok: false, status: 0, fieldErrors: {}, message: failureMessage(result.failure) }
 
-  let data: unknown
-  try {
-    data = response.status === 204 ? undefined : await response.json()
-  } catch {
-    data = undefined
-  }
+  const data: unknown = result.data
 
-  if (response.ok) return { ok: true, status: response.status, data: data as T, fieldErrors: {} }
+  if (result.ok) return { ok: true, status: result.status, data: data as T, fieldErrors: {} }
 
-  if (response.status === 429) {
-    return { ok: false, status: 429, fieldErrors: {}, message: rateLimitMessage(response.headers.get('Retry-After')) }
+  if (result.status === 429) {
+    return { ok: false, status: 429, fieldErrors: {}, message: rateLimitMessage(result.headers?.get('Retry-After') ?? null) }
   }
+  const status = result.status
 
   const fieldErrors: FieldErrors = {}
   let message: string | undefined
-  if (response.status === 400 && data && typeof data === 'object') {
+  if (status === 400 && data && typeof data === 'object') {
     const record = data as { errors?: unknown; error?: unknown }
     if (Array.isArray(record.errors)) {
       for (const entry of record.errors) {
@@ -83,8 +78,8 @@ export async function sendJson<T = unknown>(url: string, method: string, body?: 
       message = record.error
     }
   }
-  if (!message && Object.keys(fieldErrors).length === 0) message = statusMessage(response.status)
-  return { ok: false, status: response.status, fieldErrors, message }
+  if (!message && Object.keys(fieldErrors).length === 0) message = statusMessage(status)
+  return { ok: false, status: status, fieldErrors, message }
 }
 
 /** Only same-site relative paths are accepted as a post-sign-in destination. */

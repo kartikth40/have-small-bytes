@@ -9,5 +9,7 @@ export type CommentData = {
   body: string
   createdAt: string
   editedAt: string | null
-  author: { displayName: string; avatarId: string | null }
+  /** Removed by its author while it had replies: shown as "deleted", with no body or author. */
+  deleted: boolean
+  author: { displayName: string; avatarId: string | null; isAuthor: boolean }
 }
