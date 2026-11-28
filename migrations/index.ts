@@ -8,6 +8,7 @@ import * as migration_20261128_151637_comment_soft_delete from './20261128_15163
 import * as migration_20261128_152529_reader_is_author from './20261128_152529_reader_is_author';
 import * as migration_20261128_155045_views_dedupe from './20261128_155045_views_dedupe';
 import * as migration_20261128_161514_reader_profile from './20261128_161514_reader_profile';
+import * as migration_20261128_164217_usernames_profile_views from './20261128_164217_usernames_profile_views';
 
 export const migrations = [
   {
@@ -58,6 +59,11 @@ export const migrations = [
   {
     up: migration_20261128_161514_reader_profile.up,
     down: migration_20261128_161514_reader_profile.down,
-    name: '20261128_161514_reader_profile'
+    name: '20261128_161514_reader_profile',
+  },
+  {
+    up: migration_20261128_164217_usernames_profile_views.up,
+    down: migration_20261128_164217_usernames_profile_views.down,
+    name: '20261128_164217_usernames_profile_views'
   },
 ];

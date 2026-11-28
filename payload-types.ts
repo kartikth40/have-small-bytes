@@ -317,7 +317,11 @@ export interface Tag {
 export interface Reader {
   id: number;
   email: string;
+  /**
+   * Must be unique (case and spacing are ignored). The reader sees the change on their next sign-in.
+   */
   displayName: string;
+  displayNameKey?: string | null;
   passwordHash: string;
   avatarId?:
     | (
@@ -339,6 +343,20 @@ export interface Reader {
    * Shows an "Author" badge on this reader’s comments and replies. Use it for your own reader account.
    */
   isAuthor?: boolean | null;
+  bio?: string | null;
+  location?: string | null;
+  pronouns?: string | null;
+  website?: string | null;
+  /**
+   * Usernames; the site builds the links.
+   */
+  social?: {
+    github?: string | null;
+    x?: string | null;
+    linkedin?: string | null;
+    bluesky?: string | null;
+  };
+  showEmail?: boolean | null;
   failedAttempts?: number | null;
   lockedUntil?: string | null;
   otpHash?: string | null;
@@ -788,9 +806,23 @@ export interface MediaSelect<T extends boolean = true> {
 export interface ReadersSelect<T extends boolean = true> {
   email?: T;
   displayName?: T;
+  displayNameKey?: T;
   passwordHash?: T;
   avatarId?: T;
   isAuthor?: T;
+  bio?: T;
+  location?: T;
+  pronouns?: T;
+  website?: T;
+  social?:
+    | T
+    | {
+        github?: T;
+        x?: T;
+        linkedin?: T;
+        bluesky?: T;
+      };
+  showEmail?: T;
   failedAttempts?: T;
   lockedUntil?: T;
   otpHash?: T;

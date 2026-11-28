@@ -1,4 +1,11 @@
-import type { CollectionAfterChangeHook, CollectionBeforeValidateHook, CollectionConfig, FieldAccess } from 'payload'
+import type {
+  CollectionAfterChangeHook,
+  CollectionBeforeValidateHook,
+  CollectionConfig,
+  FieldAccess,
+  TextFieldSingleValidation,
+} from 'payload'
+import { text } from 'payload/shared'
 
 import { applyRevalidation } from '../lib/cal/revalidate'
 import { PROFILE_LIMITS, SOCIAL_PLATFORMS } from '../lib/readerProfile'
@@ -43,6 +50,31 @@ const refreshPublicProfile: CollectionAfterChangeHook = ({ doc, previousDoc, ope
   return doc
 }
 
+/**
+ * Default text rules (required, length) plus "no other Reader has this name". Gives the admin a
+ * clear error on the Display name field; the API paths check the same rule first
+ * (server/reader/usernames.ts) and the unique index on `display_name_key` is the final guard.
+ */
+const uniqueDisplayName: TextFieldSingleValidation = async (value, options) => {
+  const base = await text(value, options)
+  if (base !== true) return base
+  const { req, id } = options
+  if (typeof value !== 'string' || !req?.payload) return true
+  const found = await req.payload.find({
+    collection: 'readers',
+    where: {
+      displayNameKey: { equals: usernameKey(value) },
+      ...(id !== undefined && id !== null ? { id: { not_equals: id } } : {}),
+    },
+    limit: 1,
+    depth: 0,
+    pagination: false,
+    overrideAccess: true,
+    req,
+  })
+  return found.docs.length > 0 ? 'This username is already taken by another reader.' : true
+}
+
 const lowercaseEmail: CollectionBeforeValidateHook = ({ data }) => {
   if (data && typeof data.email === 'string') {
     return { ...data, email: data.email.trim().toLowerCase() }
@@ -57,8 +89,8 @@ export const Readers: CollectionConfig = {
   access: {
     create: system,
     read: isEditor,
-    // The Editor may open and save a Reader, but field access below limits that to `isAuthor`:
-    // email and the secrets are server-only, display name and avatar belong to the Reader.
+    // The Editor may open and save a Reader, but field access below limits that to the display
+    // name and `isAuthor`: email and the secrets are server-only, the rest belongs to the Reader.
     update: anyOf(isEditor, system, ownerOnly('id')),
     delete: anyOf(isEditor, system),
   },
@@ -73,12 +105,15 @@ export const Readers: CollectionConfig = {
       access: { read: isEditorField, update: ({ req }) => isSystemRequest(req) },
     },
     {
+      // The name people see. Editable by the Reader (profile page) and by the Editor here, e.g. to
+      // fix an offensive name. Uniqueness is checked against `displayNameKey` below.
       name: 'displayName',
       type: 'text',
       required: true,
       minLength: 2,
       maxLength: 50,
-      access: { update: notEditor },
+      validate: uniqueDisplayName,
+      admin: { description: 'Must be unique (case and spacing are ignored). The reader sees the change on their next sign-in.' },
     },
     {
       // Case- and spacing-insensitive copy of displayName (lib/username.ts). The unique index is the
