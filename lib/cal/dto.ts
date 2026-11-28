@@ -8,6 +8,7 @@ import 'server-only'
 
 import { resolveCategoryColor } from '../categoryColors'
 import { resolveCategoryIcon } from '../categoryIcons'
+import { mediaSrc } from '../mediaUrl'
 import type {
   AuthorView,
   CategoryView,
@@ -89,6 +90,7 @@ export type PostInput = {
   updatedAt?: DateLike
   readingTime?: number | null
   featured?: boolean | null
+  demo?: boolean | null
   relatedPosts?: Ref<{ id: Id }>[] | null
   sources?: { label: string; url: string; note?: string | null }[] | null
   seo?: {
@@ -111,7 +113,8 @@ export function toIso(value: DateLike): string | null {
 
 export function toMediaView(input: Ref<MediaInput>): MediaView | null {
   if (!isObject(input)) return null
-  const src = input.url || (input.filename ? `/media/${encodeURIComponent(input.filename)}` : '')
+  // Never Payload's `/api/media/file/...` url: that path is behind the admin gate in production.
+  const src = mediaSrc(input)
   if (!src) return null
   return {
     id: String(input.id),
@@ -169,6 +172,7 @@ export function toPostCard(input: PostInput): PostCard {
     readingTime: input.readingTime ?? 1,
     category: toCategoryView(input.category),
     cover: toMediaView(input.coverImage),
+    demo: input.demo === true,
   }
 }
 

@@ -5,7 +5,8 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import styles from '@/styles/ui/header.module.scss'
-import { avatarSrc, initialOf, sendJson } from './reader/formUtils'
+import { LAST_RESORT_AVATAR, swapToFallback } from '@/lib/placeholders'
+import { avatarSrc, sendJson } from './reader/formUtils'
 
 type UnreadState = { key: string; unread: boolean }
 
@@ -54,19 +55,13 @@ export function ReaderMenu({ notifications }: { notifications: boolean }) {
   const unread = fetchKey !== '' && unreadState.key !== '' && unreadState.unread
   const name = data?.user?.name?.trim() ?? ''
   const avatarId = (data as { avatarId?: string | null } | null)?.avatarId
-  const src = avatarSrc(avatarId)
+  const src = avatarSrc(avatarId, name)
 
   return (
     <Link href="/reader/profile" className={styles.readerLink}>
       <span className={styles.readerAvatar}>
-        {src ? (
-          // eslint-disable-next-line @next/next/no-img-element -- local fixed avatar, no optimizer
-          <img src={src} alt="" width={24} height={24} className="avatar" />
-        ) : (
-          <span aria-hidden="true" className={styles.readerInitial}>
-            {initialOf(name)}
-          </span>
-        )}
+        {/* eslint-disable-next-line @next/next/no-img-element -- local fixed avatar, no optimizer */}
+        <img src={src} alt="" width={24} height={24} className="avatar" onError={swapToFallback(LAST_RESORT_AVATAR)} />
         {unread ? <span className={styles.notifyDot} aria-hidden="true" /> : null}
       </span>
       <span className={styles.readerName}>{name || 'Profile'}</span>

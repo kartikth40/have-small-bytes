@@ -64,6 +64,8 @@ export type PostCard = {
   readingTime: number
   category: CategoryView | null
   cover: MediaView | null
+  /** Demo / sample article (Posts `demo` checkbox): shown with a notice, hidden unless SHOW_DEMO_POSTS. */
+  demo: boolean
 }
 
 export type PostView = PostCard & {

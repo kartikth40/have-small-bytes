@@ -4,7 +4,9 @@ import { useRef, useState, type SyntheticEvent } from 'react'
 
 import styles from '@/styles/ui/pages/profile.module.scss'
 
-import { AVATAR_IDS, avatarSrc, initialOf } from './formUtils'
+import { LAST_RESORT_AVATAR, swapToFallback } from '@/lib/placeholders'
+
+import { AVATAR_IDS, avatarSrc } from './formUtils'
 
 type Props = {
   /** Currently chosen avatar id (saved or pending). */
@@ -23,7 +25,7 @@ type Props = {
 export function ProfilePicModal({ value, onChange, alt, disabled = false }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [draft, setDraft] = useState(value)
-  const src = avatarSrc(value)
+  const src = avatarSrc(value, alt)
 
   function open() {
     setDraft(value)
@@ -50,12 +52,8 @@ export function ProfilePicModal({ value, onChange, alt, disabled = false }: Prop
         aria-haspopup="dialog"
         aria-label={`Change profile picture${alt ? ` for ${alt}` : ''}`}
       >
-        {src ? (
-          // eslint-disable-next-line @next/next/no-img-element -- local fixed avatar, no optimizer
-          <img src={src} alt="" width={64} height={64} />
-        ) : (
-          <span aria-hidden="true">{initialOf(alt)}</span>
-        )}
+        {/* eslint-disable-next-line @next/next/no-img-element -- local fixed avatar, no optimizer */}
+        <img src={src} alt="" width={64} height={64} onError={swapToFallback(LAST_RESORT_AVATAR)} />
       </button>
       <dialog ref={dialogRef} className={styles.picDialog} aria-labelledby="profile-pic-title" onClick={onBackdropClick}>
         <fieldset className={styles.picFieldset}>

@@ -137,6 +137,24 @@
   border-radius: var(--radius-md);
 }
 
+// Demo / sample article notice (Posts `demo` checkbox).
+.demoBanner {
+  margin: 0 0 var(--space-6);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+
+  strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+}
+
 .header {
   display: flex;
   flex-direction: column;

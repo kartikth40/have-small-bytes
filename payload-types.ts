@@ -248,6 +248,10 @@ export interface Post {
   firstPublishedAt?: string | null;
   readingTime?: number | null;
   featured?: boolean | null;
+  /**
+   * Demo / sample article. Shows a "Demo post" notice and is hidden on the site unless SHOW_DEMO_POSTS=true.
+   */
+  demo?: boolean | null;
   relatedPosts?: (number | Post)[] | null;
   sources?:
     | {
@@ -679,6 +683,7 @@ export interface PostsSelect<T extends boolean = true> {
   firstPublishedAt?: T;
   readingTime?: T;
   featured?: T;
+  demo?: T;
   relatedPosts?: T;
   sources?:
     | T

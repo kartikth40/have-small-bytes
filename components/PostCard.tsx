@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { AuthorView, PostCard as PostCardData, PostStatsView } from '@/lib/cal'
 import { CategoryBadge } from '@/components/ui/CategoryBadge'
 import { CmsImage } from '@/components/CmsImage'
+import { coverPlaceholder, coverPlaceholderSrc } from '@/lib/placeholders'
 import { formatCount, formatDate } from '@/components/home/format'
 import styles from '@/styles/ui/pages/cards.module.scss'
 
@@ -29,6 +30,12 @@ const Sep = () => (
 function Meta({ post, stats }: { post: PostCardData; stats?: PostStatsView }) {
   return (
     <p className={styles.meta}>
+      {post.demo ? (
+        <>
+          <span className={styles.demoTag}>Demo</span>
+          <Sep />
+        </>
+      ) : null}
       {post.publishedAt ? (
         <>
           <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
@@ -51,7 +58,9 @@ export function PostCard({ post, stats, eager = false, headingLevel = 2, variant
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
   const href = `/post/${post.slug}`
   const cat = post.category
-  const cover = post.cover ? { ...post.cover, decorative: true } : null
+  // Every card has an image: the cover, or the category's placeholder (also used if the cover fails to load).
+  const fallbackSrc = coverPlaceholderSrc(cat?.color)
+  const cover = post.cover ? { ...post.cover, decorative: true } : coverPlaceholder(cat?.color)
   const title = (
     <Heading className={styles.title}>
       <Link href={href}>{post.title}</Link>
@@ -70,12 +79,8 @@ export function PostCard({ post, stats, eager = false, headingLevel = 2, variant
   if (variant === 'row') {
     return (
       <article className={`${styles.card} ${styles.row}`}>
-        {/* Thumbnail first (left). An empty slot keeps titles aligned when a post has no cover. */}
-        {cover ? (
-          <CmsImage image={cover} eager={eager} sizes="112px" className="thumb thumb--list" />
-        ) : (
-          <span className="thumb thumb--list" aria-hidden="true" />
-        )}
+        {/* Thumbnail first (left). */}
+        <CmsImage image={cover} eager={eager} sizes="112px" className="thumb thumb--list" fallbackSrc={fallbackSrc} />
         <div className={styles.body}>
           {title}
           {post.excerpt ? <p className={styles.excerpt}>{post.excerpt}</p> : null}
@@ -90,8 +95,14 @@ export function PostCard({ post, stats, eager = false, headingLevel = 2, variant
 
   if (variant === 'feature') {
     return (
-      <article className={`${styles.card} ${styles.feature}${cover ? ` ${styles.hasImage}` : ''}`}>
-        {cover ? <CmsImage image={cover} eager={eager} sizes="(min-width: 768px) 560px, 100vw" className="thumb thumb--feature" /> : null}
+      <article className={`${styles.card} ${styles.feature} ${styles.hasImage}`}>
+        <CmsImage
+          image={cover}
+          eager={eager}
+          sizes="(min-width: 768px) 560px, 100vw"
+          className="thumb thumb--feature"
+          fallbackSrc={fallbackSrc}
+        />
         <div className={styles.body}>
           {cat ? (
             <div className={styles.badgeSlot}>
@@ -108,7 +119,7 @@ export function PostCard({ post, stats, eager = false, headingLevel = 2, variant
 
   return (
     <article className={`${styles.card} ${styles.default}`}>
-      {cover ? <CmsImage image={cover} eager={eager} sizes="240px" className="thumb" /> : null}
+      <CmsImage image={cover} eager={eager} sizes="240px" className="thumb" fallbackSrc={fallbackSrc} />
       <div className={styles.body}>
         {cat ? (
           <div className={styles.badgeSlot}>

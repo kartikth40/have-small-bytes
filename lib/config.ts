@@ -105,6 +105,8 @@ export const envSchema = z
     FEATURE_COMMENTS: flag,
     FEATURE_LIKES: flag,
     FEATURE_NOTIFICATIONS: flag,
+    // Demo / showcase articles (Posts `demo` checkbox) are hidden on the public site unless true.
+    SHOW_DEMO_POSTS: flag,
 
     COMMENT_MAX_LENGTH: intString(1, 100_000),
     COMMENTS_PER_MINUTE: intString(1, 10_000),
@@ -176,6 +178,7 @@ export const envSchema = z
       resendApiKey: env.RESEND_API_KEY,
       emailFrom: env.EMAIL_FROM,
       features,
+      showDemoPosts: env.SHOW_DEMO_POSTS ?? false,
       commentMaxLength: env.COMMENT_MAX_LENGTH ?? 1000,
       commentsPerMinute: env.COMMENTS_PER_MINUTE ?? 5,
       loginMaxAttempts: env.LOGIN_MAX_ATTEMPTS ?? 5,
@@ -260,6 +263,7 @@ function buildPhaseConfig(): Config {
     resendApiKey: undefined,
     emailFrom: undefined,
     features: Object.freeze({ readers: false, comments: false, likes: false, notifications: false }),
+    showDemoPosts: false,
     commentMaxLength: 1000,
     commentsPerMinute: 5,
     loginMaxAttempts: 5,

@@ -237,6 +237,16 @@ export const Posts: CollectionConfig = {
     },
     { name: 'featured', type: 'checkbox', defaultValue: false, admin: { position: 'sidebar' } },
     {
+      name: 'demo',
+      type: 'checkbox',
+      defaultValue: false,
+      index: true,
+      admin: {
+        position: 'sidebar',
+        description: 'Demo / sample article. Shows a "Demo post" notice and is hidden on the site unless SHOW_DEMO_POSTS=true.',
+      },
+    },
+    {
       // Admin-only control (no stored data): requests a signed Draft_Preview_Link (4.11).
       name: 'previewLink',
       type: 'ui',

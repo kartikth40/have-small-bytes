@@ -1,3 +1,7 @@
+'use client'
+
+import { coverPlaceholderSrc, swapToFallback } from '@/lib/placeholders'
+
 /** Narrow subset of `MediaView` used for rendering. */
 export type CmsImageData = {
   src: string
@@ -13,13 +17,24 @@ export type CmsImageProps = {
   eager?: boolean
   className?: string
   sizes?: string
+  /** Shown instead when the image fails to load. Default: the neutral cover placeholder. */
+  fallbackSrc?: string
 }
 
-export function CmsImage({ image, eager = false, className, sizes }: CmsImageProps) {
+/**
+ * Plain <img> (the image optimizer is off by design, D-18) with a fallback: when the file fails to
+ * load, the element switches to `fallbackSrc` once. Images that already failed before hydration
+ * are caught in the ref callback (`complete` with no pixels). No React state, so no re-render.
+ */
+export function CmsImage({ image, eager = false, className, sizes, fallbackSrc = coverPlaceholderSrc() }: CmsImageProps) {
   const alt = image.decorative ? '' : (image.alt ?? '')
+  const onError = swapToFallback(fallbackSrc)
   return (
     // eslint-disable-next-line @next/next/no-img-element -- the image optimizer is off by design (D-18)
     <img
+      ref={(el) => {
+        if (el && el.complete && el.naturalWidth === 0 && el.getAttribute('src')) onError({ currentTarget: el })
+      }}
       src={image.src}
       width={image.width ?? undefined}
       height={image.height ?? undefined}
@@ -29,6 +44,7 @@ export function CmsImage({ image, eager = false, className, sizes }: CmsImagePro
       decoding="async"
       sizes={sizes}
       className={className}
+      onError={onError}
     />
   )
 }

@@ -6,7 +6,9 @@ import { useCallback, useEffect, useState } from 'react'
 import styles from '@/styles/ui/pages/profile.module.scss'
 
 import { FormMessage } from './Field'
-import { avatarSrc, initialOf, relativeDate, sendJson } from './formUtils'
+import { LAST_RESORT_AVATAR, swapToFallback } from '@/lib/placeholders'
+
+import { avatarSrc, relativeDate, sendJson } from './formUtils'
 
 type NotificationView = {
   id: string
@@ -135,18 +137,12 @@ export function NotificationsList() {
           {items.map((item) => {
             const who = item.actor?.displayName ?? 'Someone'
             const title = item.postTitle ?? 'a post'
-            const src = avatarSrc(item.actor?.avatarId)
+            const src = avatarSrc(item.actor?.avatarId, who)
             const content = (
               <>
                 <span className={styles.dot} aria-hidden="true" />
-                {src ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- local fixed avatar, no optimizer
-                  <img src={src} alt="" width={24} height={24} className="avatar" />
-                ) : (
-                  <span className={`avatar ${styles.avatarFallback}`} aria-hidden="true">
-                    {initialOf(who)}
-                  </span>
-                )}
+                {/* eslint-disable-next-line @next/next/no-img-element -- local fixed avatar, no optimizer */}
+                <img src={src} alt="" width={24} height={24} className="avatar" onError={swapToFallback(LAST_RESORT_AVATAR)} />
                 <span className={styles.rowText}>
                   <strong>{who}</strong> {VERBS[item.type]} <em>{title}</em>
                   {item.read ? null : <span className="visually-hidden"> (unread)</span>}

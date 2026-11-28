@@ -6,7 +6,7 @@
 import 'server-only'
 
 import { cached } from './cache'
-import { findCardRows } from './cards'
+import { findCardRows, NOT_DEMO } from './cards'
 import type { PostCard } from './types'
 
 export const FEED_LIMIT = 20
@@ -17,7 +17,8 @@ export async function listFeedPosts(limit: number = FEED_LIMIT): Promise<PostCar
   const read = cached(
     ['cal', 'feed', String(size)],
     ['feed', 'posts'],
-    async (): Promise<PostCard[]> => (await findCardRows({ limit: size })).rows.map((r) => r.card),
+    // Demo articles never go into the feed, even while SHOW_DEMO_POSTS shows them on the site.
+    async (): Promise<PostCard[]> => (await findCardRows({ where: NOT_DEMO, limit: size })).rows.map((r) => r.card),
     FEED_REVALIDATE_SECONDS,
   )
   return read()

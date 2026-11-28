@@ -11,9 +11,14 @@
  */
 import 'server-only'
 
+import { config } from '../config'
+
 import { findCardRowsByIds, PAGE_SIZE, safePage } from './cards'
 import { getSql } from './sql'
 import type { Page, PostCard } from './types'
+
+// Demo articles follow SHOW_DEMO_POSTS like every other public read (raw SQL skips access rules).
+const DEMO_FILTER = config.showDemoPosts ? '' : ' AND p.demo IS NOT TRUE'
 
 export const SEARCH_MAX_LENGTH = 200
 
@@ -26,13 +31,13 @@ export function normaliseQuery(raw: string): string {
 
 const SEARCH_SQL = `SELECT p.id AS id, ts_rank_cd(p.search_tsv, q) AS rank
 FROM posts p, websearch_to_tsquery('english', $1) AS q
-WHERE p._status = 'published' AND p.search_tsv @@ q
+WHERE p._status = 'published' AND p.search_tsv @@ q${DEMO_FILTER}
 ORDER BY rank DESC, p.published_at DESC NULLS LAST, p.id DESC
 LIMIT ${PAGE_SIZE} OFFSET $2`
 
 const COUNT_SQL = `SELECT count(*)::int AS total
 FROM posts p, websearch_to_tsquery('english', $1) AS q
-WHERE p._status = 'published' AND p.search_tsv @@ q`
+WHERE p._status = 'published' AND p.search_tsv @@ q${DEMO_FILTER}`
 
 export async function searchPosts(q: string, page: number): Promise<Page<PostCard>> {
   const safe = safePage(page)

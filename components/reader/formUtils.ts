@@ -1,5 +1,7 @@
 /** Shared helpers for the reader forms. Browser-side only: it calls the public API routes with fetch. */
 
+import { AVATAR_IDS, readerAvatarSrc } from '@/lib/placeholders'
+
 export type FieldErrors = Record<string, string>
 
 export type ApiResult<T = unknown> = {
@@ -12,10 +14,14 @@ export type ApiResult<T = unknown> = {
   message?: string
 }
 
-export const AVATAR_IDS = Array.from({ length: 12 }, (_, i) => `avatar-${String(i + 1).padStart(2, '0')}`)
+export { AVATAR_IDS }
 
-export function avatarSrc(id: string | null | undefined): string | null {
-  return id && AVATAR_IDS.includes(id) ? `/avatars/${id}.svg` : null
+/**
+ * Avatar image for a reader: the chosen built-in avatar, or a stable default picked from the name
+ * when none (or an unknown id) is stored. Never null, so every reader shows a picture.
+ */
+export function avatarSrc(id: string | null | undefined, name?: string | null): string {
+  return readerAvatarSrc(id, name)
 }
 
 export function rateLimitMessage(retryAfter: string | null): string {

@@ -6,6 +6,7 @@ import {
 } from '@payloadcms/richtext-lexical/react'
 
 import { lexicalToText } from '@/lib/lexicalText'
+import { mediaSrc } from '@/lib/mediaUrl'
 import { safeHref } from '@/lib/safeHref'
 import { slugify } from '@/lib/slug'
 
@@ -44,7 +45,8 @@ const FIGURE_SIZES = new Set(['inline', 'wide', 'full'])
 /** Maps a populated Media document to the narrow shape `CmsImage` renders. */
 function toImageData(media: unknown): CmsImageData | null {
   if (!isRec(media)) return null
-  const src = str(media.url) || (str(media.filename) ? `/media/${encodeURIComponent(str(media.filename))}` : '')
+  // Public `/media/<file>`, never Payload's `/api/media/file/...` (behind the admin gate).
+  const src = mediaSrc(media)
   if (!src) return null
   return {
     src,

@@ -49,6 +49,18 @@
   color: var(--text-subtle);
 }
 
+// "Demo" label in the meta line of demo / sample articles.
+.demoTag {
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
 .body {
   display: flex;
   flex-direction: column;

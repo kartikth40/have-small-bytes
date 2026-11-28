@@ -16,6 +16,9 @@ import type { PostCard } from './types'
 /** Articles per listing page (Requirement 6.3). */
 export const PAGE_SIZE = 12
 
+/** Excludes demo articles regardless of SHOW_DEMO_POSTS (feed and sitemap). */
+export const NOT_DEMO: Where = { or: [{ demo: { equals: false } }, { demo: { exists: false } }] }
+
 const CARD_DEPTH = 1
 
 const CARD_SELECT = {
@@ -27,6 +30,7 @@ const CARD_SELECT = {
   category: true,
   coverImage: true,
   featured: true,
+  demo: true,
   tags: true,
 } as const
 

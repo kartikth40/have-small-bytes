@@ -20,6 +20,7 @@
     "db:migrate:create": "payload migrate:create --use-swc",
     "seed": "payload run scripts/seed.ts --use-swc",
     "seed:demo": "payload run scripts/seed-demo.ts --use-swc",
+    "seed:showcase": "payload run scripts/seed-showcase.ts --use-swc",
     "vps": "ssh kt-vps"
   },
   "dependencies": {

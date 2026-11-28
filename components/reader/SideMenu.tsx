@@ -8,7 +8,9 @@ import { useEffect, useState } from 'react'
 import { SignOutButton } from '@/components/SignOutButton'
 import styles from '@/styles/ui/pages/profile.module.scss'
 
-import { avatarSrc, initialOf, sendJson } from './formUtils'
+import { LAST_RESORT_AVATAR, swapToFallback } from '@/lib/placeholders'
+
+import { avatarSrc, sendJson } from './formUtils'
 import { UNREAD_EVENT } from './NotificationsList'
 
 export type ProfileSection = 'profile' | 'notifications' | 'password' | 'delete'
@@ -48,20 +50,14 @@ export function SideMenu({ active, notifications, displayName, avatarId }: Props
 
   const unread = notifications ? unreadState.count : 0
   const name = session?.user?.name || displayName
-  const src = avatarSrc(session?.avatarId ?? avatarId)
+  const src = avatarSrc(session?.avatarId ?? avatarId, name)
   const current = (key: ProfileSection) => (active === key ? 'page' : undefined)
 
   return (
     <aside className={styles.sidebar}>
       <div className={styles.who}>
-        {src ? (
-          // eslint-disable-next-line @next/next/no-img-element -- local fixed avatar, no optimizer
-          <img src={src} alt="" width={32} height={32} className={styles.avatarLg} />
-        ) : (
-          <span className={`${styles.avatarFallback} ${styles.avatarLg}`} aria-hidden="true">
-            {initialOf(name)}
-          </span>
-        )}
+        {/* eslint-disable-next-line @next/next/no-img-element -- local fixed avatar, no optimizer */}
+        <img src={src} alt="" width={32} height={32} className={styles.avatarLg} onError={swapToFallback(LAST_RESORT_AVATAR)} />
         <span className={styles.whoName}>{name}</span>
       </div>
       <nav className={styles.nav} aria-label="Profile sections">

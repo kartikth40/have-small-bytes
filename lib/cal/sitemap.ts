@@ -17,6 +17,7 @@ import { breadcrumbs, type TreeCategory } from '../categoryTree'
 import { MIN_TAG_ARTICLES } from '../sitemap'
 
 import { cached } from './cache'
+import { NOT_DEMO } from './cards'
 import { toIso } from './dto'
 import { getSql } from './sql'
 import type { SitemapData, SitemapEntry } from './types'
@@ -55,7 +56,8 @@ async function readAllPages(collection: 'posts' | 'categories' | 'tags'): Promis
       sort: 'id',
       select,
       overrideAccess: false,
-      ...(collection === 'posts' ? { draft: false } : {}),
+      // Demo articles never go into the sitemap, even while SHOW_DEMO_POSTS shows them on the site.
+      ...(collection === 'posts' ? { draft: false, where: NOT_DEMO } : {}),
     } as never)) as unknown as { docs: Slugged[]; hasNextPage: boolean }
     docs.push(...result.docs)
     if (!result.hasNextPage) break
@@ -68,13 +70,13 @@ type GroupRow = { id: number | string; n: number; last: Date | string | null }
 
 const CATEGORY_COUNTS_SQL = `SELECT category_id AS id, count(*)::int AS n, max(updated_at) AS last
 FROM posts
-WHERE _status = 'published' AND category_id IS NOT NULL
+WHERE _status = 'published' AND category_id IS NOT NULL AND demo IS NOT TRUE
 GROUP BY category_id`
 
 const TAG_COUNTS_SQL = `SELECT r.tags_id AS id, count(*)::int AS n, max(p.updated_at) AS last
 FROM posts_rels r
 JOIN posts p ON p.id = r.parent_id
-WHERE r.path = 'tags' AND r.tags_id IS NOT NULL AND p._status = 'published'
+WHERE r.path = 'tags' AND r.tags_id IS NOT NULL AND p._status = 'published' AND p.demo IS NOT TRUE
 GROUP BY r.tags_id
 HAVING count(*) >= ${MIN_TAG_ARTICLES}`
 

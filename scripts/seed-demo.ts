@@ -199,6 +199,7 @@ const run = async (): Promise<void> => {
         coverImage: cover.id,
         category: category.id,
         tags: post.tags.map((slug) => tagIds.get(slug)!),
+        demo: true,
         publishedAt: new Date().toISOString(),
         _status: 'published',
       },

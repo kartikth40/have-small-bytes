@@ -11,6 +11,8 @@ import { formatShortDate, httpHref } from './article/format'
 import { TableOfContents } from './article/TableOfContents'
 import { buildToc } from './article/toc'
 import { ViewCounter } from './article/ViewCounter'
+import { coverPlaceholder, coverPlaceholderSrc } from '@/lib/placeholders'
+
 import { CmsImage } from './CmsImage'
 import { CommentSection } from './CommentSection'
 import type { CommentData } from './comments/types'
@@ -94,6 +96,11 @@ export function ArticleView({ post, draft = false, stats, author, related, inter
         ) : null}
 
         <article>
+          {post.demo ? (
+            <p className={styles.demoBanner} role="note">
+              <strong>Demo post.</strong> This is sample content for testing the site, not a real article.
+            </p>
+          ) : null}
           <header className={styles.header}>
             {post.category ? <CategoryBadge category={post.category} /> : null}
             <h1 className={styles.title}>{post.title}</h1>
@@ -127,13 +134,18 @@ export function ArticleView({ post, draft = false, stats, author, related, inter
             </div>
           ) : null}
 
-          {post.cover ? (
-            <figure className={styles.coverFigure}>
-              {/* Above the fold: eager loading and high fetch priority. */}
-              <CmsImage image={post.cover} eager className="cover" sizes="(min-width: 768px) 720px, 100vw" />
-              {post.cover.caption ? <figcaption className={styles.coverCaption}>{post.cover.caption}</figcaption> : null}
-            </figure>
-          ) : null}
+          <figure className={styles.coverFigure}>
+            {/* Above the fold: eager loading and high fetch priority. The category placeholder is
+                shown when there is no cover or it fails to load. */}
+            <CmsImage
+              image={post.cover ?? coverPlaceholder(post.category?.color)}
+              eager
+              className="cover"
+              sizes="(min-width: 768px) 720px, 100vw"
+              fallbackSrc={coverPlaceholderSrc(post.category?.color)}
+            />
+            {post.cover?.caption ? <figcaption className={styles.coverCaption}>{post.cover.caption}</figcaption> : null}
+          </figure>
 
           <div data-article-body className={styles.body}>
             <RichText data={post.content} articleId={post.id} className="rt" />
