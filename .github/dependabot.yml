@@ -1,0 +1,25 @@
+version: 2
+updates:
+  # Dependency updates arrive as pull requests only. The owner approves each one (Requirement 20.4).
+  # Payload, Next.js, React and NextAuth are pinned exactly and need a compatibility check
+  # (Requirement 20.5, 20.6), so their updates are listed but never grouped with other updates.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      dev-tooling:
+        dependency-type: development
+        update-types: [minor, patch]
+    labels:
+      - dependencies
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    labels:
+      - dependencies

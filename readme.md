@@ -1,112 +1,133 @@
-# Have Small Bytes
+# Kartik Thakur · Blog
 
-A full-stack blog platform covering Web Development, DSA, and Personal Development - built with Next.js 13 App Router, Hygraph (GraphQL CMS), and NextAuth.js.
+**Big ideas. Small reads.**
 
-<img width="1556" height="755" alt="image" src="https://github.com/user-attachments/assets/3b3dd683-4889-47bb-8107-08c4d3b04cb2" />
-
-**Live:** [havesmallbytes.vercel.app](https://havesmallbytes.vercel.app/)
-
-## Screenshots
-
-<details>
-<summary>Home Page (Dark & Light)</summary>
-<br>
-
-<img width="1556" height="755" alt="image" src="https://github.com/user-attachments/assets/3b3dd683-4889-47bb-8107-08c4d3b04cb2" />
-<img width="1556" height="783" alt="image" src="https://github.com/user-attachments/assets/92a73f97-d4b4-45ad-9f9c-fbcf97b12497" />
-<img width="1556" height="693" alt="image" src="https://github.com/user-attachments/assets/f775f902-47df-4626-971f-a04efd47b99b" />
-
-</details>
-
-<details>
-<summary>Post Page</summary>
-<br>
-
-<img width="1556" height="782" alt="image" src="https://github.com/user-attachments/assets/6e6a6dec-3fda-47fc-bb7b-af9e804693ae" />
-<img width="1556" height="783" alt="image" src="https://github.com/user-attachments/assets/3700482e-8939-4f1d-8893-1b71626342c6" />
-
-</details>
-
-<details>
-<summary>Comments & Replies</summary>
-<br>
-
-<img width="1556" height="779" alt="image" src="https://github.com/user-attachments/assets/68535db2-04e3-46eb-a471-f7636dd3f405" />
-
-</details>
-
-<details>
-<summary>Notifications</summary>
-<br>
-
-<img width="1556" height="357" alt="image" src="https://github.com/user-attachments/assets/274edc2d-1c52-4fde-aa55-572762c3894b" />
-
-</details>
-
-<details>
-<summary>Sign Up/Log In - Inline Validation & 404 page</summary>
-<br>
-
-<img width="1556" height="722" alt="image" src="https://github.com/user-attachments/assets/85d0f38e-58b9-4d0a-8e98-7b71cc2335c7" />
-<img width="1556" height="731" alt="image" src="https://github.com/user-attachments/assets/b1897c81-7fd5-4586-8773-67691e98eec0" />
-<img width="1556" height="731" alt="image" src="https://github.com/user-attachments/assets/3683a138-f5e3-4ec3-b07f-6485e012ebc6" />
-<img width="1556" height="732" alt="image" src="https://github.com/user-attachments/assets/d9ff66a2-0df7-46d1-8d13-08062b0426ff" />
-
-</details>
-
----
+Kartik Thakur's personal blog. It is planned to go live at <https://blog.kartikthakur.dev> (not live yet).
 
 ## Features
 
-- **Posts & Categories** - Browse posts by Web Dev, DSA, and Personal Development with featured post carousels and infinite scroll pagination
-- **Auth System** - Sign up / sign in via email or username, with an OTP-based passwordless password reset flow (bcrypt-hashed OTPs, auto-cleaned after use)
-- **Comments & Replies** - Nested comment threads with inline edit/delete, paginated reply loading (5 per page), and real-time reply counts
-- **Likes** - Optimistic UI like button with particle animation; rolls back on failure
-- **Notifications** - Per-user notification feed for likes, comments, and replies with deep-linking to the exact comment/reply on the post page; auto-deleted after 30 days
-- **Reader Profile** - Update username and avatar, reset password, delete account
-- **Dark / Light Theme** - System preference detection with manual override; persisted in `localStorage` with a blocking inline script to prevent flash-of-wrong-theme
-- **SEO** - Dynamic XML sitemap, per-post Open Graph tags, JSON-LD structured data, and Google Search Console verification
+### Editorial (Payload admin at `/admin`)
 
----
+- Lexical editor with figure, callout, key takeaways, code and YouTube blocks.
+- Drafts, autosave and versions.
+- Scheduled publishing.
+- Live preview and signed draft links.
+- Publish checklist.
+- Single-image media pipeline: every upload becomes one WebP of at most 1600 px, with metadata stripped.
 
-## Tech Stack
+### Public site
 
-| Layer | Technology |
+- Categories, tags and search (PostgreSQL full-text).
+- Related articles.
+- RSS feed, sitemap and structured data (JSON-LD).
+- Light and dark theme.
+
+### Readers
+
+- Sign-up and sign-in.
+- OTP password reset by email.
+- Likes, and comments with replies.
+- Notifications.
+- Feature toggles (`FEATURE_READERS`, `FEATURE_COMMENTS`, `FEATURE_LIKES`, `FEATURE_NOTIFICATIONS`).
+
+## Tech stack
+
+| Area | Choice |
 |---|---|
-| Framework | Next.js 13.4 (App Router) |
-| Language | TypeScript 5 |
-| CMS / Database | Hygraph (GraphQL) |
-| Auth | NextAuth.js v4 + custom JWT |
-| Styling | SCSS Modules |
-| Email | Nodemailer (Gmail SMTP) |
-| Deployment | Vercel |
-| Analytics | Vercel Analytics + Google Analytics |
+| Framework | Next.js 16.4.6 (App Router), React 19.3.1 |
+| CMS and admin | Payload 3.94.1 (`@payloadcms/next`, `richtext-lexical`, `live-preview-react`) |
+| Database | PostgreSQL via `@payloadcms/db-postgres` (17 in production) |
+| Language | TypeScript 5.1.3 |
+| Images | Sharp 0.35.5 |
+| Code highlighting | Shiki 4.6.0 |
+| Reader auth | NextAuth v4 (4.24.15), bcryptjs |
+| Validation | Zod 4.6.7 |
+| Email | Resend (REST API); `console` transport for local development |
+| Styling | Sass |
+| Tests | Vitest 5.1.1, fast-check |
+| Hosting | nginx + PM2 on a VPS, GitHub Actions for CI and deploy |
 
----
+Versions are pinned exactly in `package.json`.
 
-## Architecture Highlights
+## Project structure
 
-- **Resilient data layer** - All 50+ GraphQL service functions use React `cache()` for request deduplication and a `retryAPICall` utility that retries up to 5× with 1s backoff on HTTP 429 rate-limit errors
-- **ISR** - Post pages revalidate every 60 seconds, keeping content fresh without hitting the CMS on every request
-- **Cascading deletes** - Deleting a comment cleans up its replies, reply notifications, and comment notifications in the correct dependency order
-- **Deep-linked notifications** - Notification clicks store `commentId`/`replyId` in `localStorage`, navigate to the post, and use `IntersectionObserver` to scroll-to and highlight the target element
+```
+app/
+  (frontend)/   Public site, reader and search pages, API routes, feed, sitemap
+  (payload)/    Payload admin and Payload API
+blocks/         Lexical blocks (Callout, Code, Figure, KeyTakeaways, YouTube)
+collections/    Payload collections (Posts, Categories, Tags, Media, Readers, Comments, ...)
+components/     React components
+globals/        Payload globals (HomeCuration, SiteSettings)
+jobs/           Scheduled cleanup jobs
+lib/            Shared logic (config, metadata, RSS, sitemap, related, rate limiting, ...)
+server/         Server-side helpers (email, HTTP, media guard, reader logic, schemas)
+migrations/     Payload database migrations
+scripts/        Seed scripts and build checks
+styles/         Global styles
+tests/          Vitest tests
+docs/           Development, decisions, infrastructure, manual verification
+ops/            Deploy, nginx, PM2, backup, cron, logrotate, runbooks
+```
 
----
+## Local development
 
-## Getting Started
+Requirements: Node.js `^22.23.5 || ^24.22.3 || >=26.13.1` (see `engines`) and PostgreSQL.
 
 ```bash
+cp .env.example .env.local     # then fill in the values
 npm install
-npm run dev
+npm run db:migrate
+npm run seed
+npm run seed:demo              # optional: sample articles and tags
+npm run dev                    # http://localhost:3000
 ```
 
-Create a `.env.local` with the following:
+Open `http://localhost:3000/admin` and create the first Editor.
 
-```env
-NEXT_PUBLIC_HYGRAPH_ENDPOINT=
-NEXTAUTH_URL=
-NEXTAUTH_SECRET=
-JWT_SECRET=
-NODEMAILER_EMAIL=
-NODEMAILER_PW=
-```
+Notes:
+
+- Every Payload CLI script uses `--use-swc` because the default loader crashes on Node 24. If you call the CLI directly, add the flag.
+- On Windows Git Bash, do not `source .env.local` before npm commands. Next.js and Payload load it themselves, and sourcing it can turn values such as `/media` into Windows paths.
+
+Details, including database setup and troubleshooting, are in [docs/local-development.md](docs/local-development.md).
+
+## Scripts
+
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Start the dev server |
+| `npm run build` | Production build |
+| `npm start` | Start the production server |
+| `npm run lint` | ESLint plus the client import guard (`scripts/check-client-imports.mjs`) |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm test` | Run Vitest once |
+| `npm run test:watch` | Vitest in watch mode |
+| `npm run payload` | Payload CLI |
+| `npm run generate:importmap` | Regenerate the Payload import map |
+| `npm run db:migrate` | Apply migrations |
+| `npm run db:migrate:create` | Create a migration |
+| `npm run seed` | Seed categories and site settings (idempotent) |
+| `npm run seed:demo` | Seed sample content (refuses to run in production) |
+
+## Deployment
+
+Production runs on a VPS: nginx in front, PM2 running the app (`hsb-web`), PostgreSQL 17.
+
+- GitHub Actions (`.github/workflows/ci.yml`) lints, type-checks, audits, scans for secrets, tests and builds. On pushes to `main` it packages a Release and copies it to the VPS.
+- `ops/deploy/deploy.sh` installs the Release, runs migrations, checks health and rolls back automatically if the check fails.
+- nginx config is in `ops/nginx/`, PM2 config in `ops/pm2/`.
+- Backups, cron jobs and runbooks are in `ops/backup/`, `ops/cron/` and `ops/runbooks/`.
+
+See [docs/infrastructure.md](docs/infrastructure.md) for the full layout.
+
+## Testing
+
+- `npm test` runs the Vitest suite. Integration tests need `TEST_DATABASE_URI` pointing at a throwaway database, never your development database.
+- `npm run lint` runs ESLint and the client import guard.
+- `npm run typecheck` runs the TypeScript check.
+- Manual checks are listed in [docs/manual-verification.md](docs/manual-verification.md).
+
+## Licence
+
+All rights reserved. See [LICENSE](LICENSE).

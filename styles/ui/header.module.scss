@@ -1,0 +1,654 @@
+// Site header: sticky 56 px bar, Topics popover (desktop) and drawer (below 1024 px).
+// Used by components/Header.tsx, ThemeToggle.tsx, ReaderMenu.tsx and components/nav/*.
+
+$desktop: 1024px;
+$tablet: 768px;
+
+@mixin below-desktop {
+  @media screen and (max-width: #{$desktop - 0.02px}) {
+    @content;
+  }
+}
+
+@mixin from-desktop {
+  @media screen and (min-width: $desktop) {
+    @content;
+  }
+}
+
+@mixin below-tablet {
+  @media screen and (max-width: #{$tablet - 0.02px}) {
+    @content;
+  }
+}
+
+@mixin from-tablet {
+  @media screen and (min-width: $tablet) {
+    @content;
+  }
+}
+
+// Expands the tappable area to 44 px without changing the visual size.
+@mixin hit($extra-x: 0px, $extra-y: 6px) {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: (-$extra-y) (-$extra-x);
+  }
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-glass);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  backdrop-filter: saturate(180%) blur(12px);
+}
+
+.bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: calc(var(--page-max) + var(--gutter) * 2);
+  height: var(--header-height);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+// ---- Brand ----
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  height: 36px;
+  margin-right: var(--space-2);
+  padding-right: var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  text-decoration: none;
+  @include hit(0px, 4px);
+
+  &:hover {
+    text-decoration: none;
+  }
+}
+
+.brandMark {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+
+.brandName {
+  font-size: var(--text-base);
+  font-weight: 600;
+  letter-spacing: var(--tracking-snug);
+  white-space: nowrap;
+}
+
+.brandSub {
+  color: var(--text-muted);
+  font-size: var(--text-base);
+  font-weight: 400;
+
+  @include below-tablet {
+    display: none;
+  }
+}
+
+// ---- Desktop nav ----
+
+.desktopNav {
+  display: none;
+  align-items: center;
+  gap: var(--space-1);
+
+  @include from-desktop {
+    display: flex;
+  }
+}
+
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--text-base);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+  @include hit(0px, 6px);
+
+  &:hover,
+  &[aria-expanded='true'] {
+    background: var(--hover);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  &[aria-current='page'],
+  &.navLinkActive {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+}
+
+.chevron {
+  width: 14px;
+  height: 14px;
+  transition: transform var(--dur) var(--ease);
+
+  .disclosure[data-open='true'] & {
+    transform: rotate(180deg);
+  }
+}
+
+// ---- Disclosure and panels ----
+
+// Static so panels position against .bar.
+.disclosure {
+  position: static;
+}
+
+.panel {
+  display: none;
+  position: absolute;
+  z-index: var(--z-popover);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  max-height: calc(100dvh - var(--header-height) - var(--space-4));
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: var(--shadow-popover);
+  animation: panelIn var(--dur) var(--ease);
+}
+
+.disclosure[data-open='true'] > .panel {
+  display: block;
+}
+
+// No JavaScript (theme-init.js adds `js` to <html>): open while the control or its links have focus,
+// so every category link stays reachable by keyboard.
+:global(html:not(.js)) .disclosure:focus-within > .panel {
+  display: block;
+}
+
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.desktopPanel {
+  top: calc(100% + 4px);
+  left: var(--gutter);
+  width: min(720px, calc(100% - var(--gutter) * 2));
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+
+  @include below-desktop {
+    display: none !important;
+  }
+}
+
+.groups {
+  column-count: 3;
+  column-gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media screen and (max-width: 900px) {
+    column-count: 2;
+  }
+
+  @media screen and (max-width: 560px) {
+    column-count: 1;
+  }
+}
+
+.group {
+  break-inside: avoid;
+  margin-bottom: var(--space-2);
+}
+
+.topLink,
+.homeLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 34px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: var(--text-base);
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover {
+    background: var(--hover);
+    text-decoration: none;
+  }
+
+  &[aria-current='page'] {
+    background: var(--surface-2);
+  }
+
+  @include below-desktop {
+    min-height: var(--tap);
+  }
+
+  @media (pointer: coarse) {
+    min-height: var(--tap);
+  }
+}
+
+.children {
+  margin: 0 0 0 11px;
+  padding: 0 0 0 var(--space-2);
+  border-left: 1px solid var(--border);
+  list-style: none;
+}
+
+.childLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-decoration: none;
+
+  &:hover {
+    background: var(--hover);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  &[aria-current='page'] {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  @include below-desktop {
+    min-height: var(--tap);
+  }
+
+  @media (pointer: coarse) {
+    min-height: var(--tap);
+  }
+}
+
+.allLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 34px;
+  margin-top: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--accent);
+  font-size: var(--text-base);
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover {
+    background: var(--hover);
+    text-decoration: none;
+  }
+
+  @include below-desktop {
+    min-height: var(--tap);
+  }
+}
+
+// ---- Mobile drawer ----
+
+.mobileRoot {
+  display: none;
+
+  @include below-desktop {
+    display: block;
+  }
+}
+
+.drawer {
+  top: 100%;
+  right: 0;
+  left: 0;
+  padding: var(--space-2) var(--gutter) var(--space-4);
+  border-width: 1px 0;
+  border-radius: 0;
+  box-shadow: none;
+  max-height: calc(100dvh - var(--header-height));
+
+  .groups {
+    column-count: 2;
+
+    @media screen and (max-width: 560px) {
+      column-count: 1;
+    }
+  }
+
+  & > .homeLink {
+    margin-bottom: var(--space-1);
+  }
+}
+
+// Lock page scroll while the drawer is open: CSS only.
+@include below-desktop {
+  :global(body):has(.mobileRoot[data-open='true']) {
+    overflow: hidden;
+  }
+}
+
+// ---- Right side actions ----
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+// Command-bar search field (components/nav/HeaderSearch.tsx).
+// From 768 px: a 260 px field that grows to 340 px on focus. Below: a magnifier button; focusing the
+// (visually collapsed but still focusable) field expands it over the whole bar.
+.search {
+  display: flex;
+  align-items: center;
+}
+
+.searchField {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 260px;
+  height: 36px;
+  padding: 0 var(--space-2) 0 var(--space-3);
+  // Quiet hairline; the field is also set apart by its surface fill.
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: text;
+  transition:
+    width var(--dur) var(--ease),
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+  @include hit(0px, 4px);
+
+  &:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-2);
+  }
+
+  // Soft focus: stronger hairline plus a faint ring (still clearly visible for keyboard users).
+  &:focus-within {
+    width: 340px;
+    border-color: var(--border-strong);
+    background: var(--bg);
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 22%, transparent);
+  }
+
+  // Keep the field from crowding the brand on narrow tablets.
+  @media screen and (max-width: 900px) {
+    width: 200px;
+
+    &:focus-within {
+      width: 260px;
+    }
+  }
+
+  @include below-tablet {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    width: 1px;
+    height: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+
+    &:focus-within {
+      width: auto;
+      padding: 0 var(--gutter);
+      border: 0;
+      border-bottom: 2px solid var(--focus);
+      outline: none;
+      background: var(--bg);
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+}
+
+.searchIcon {
+  display: inline-flex;
+  flex: none;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-base);
+  appearance: none;
+  -webkit-appearance: none;
+
+  &:focus,
+  &:focus-visible {
+    outline: none;
+  }
+
+  &::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+  }
+
+  &::-webkit-search-decoration,
+  &::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  @include below-tablet {
+    height: var(--tap);
+    font-size: 16px; // no iOS zoom
+  }
+}
+
+// Hidden while the field has focus or text.
+.searchKbd {
+  flex: none;
+
+  .searchInput:focus ~ &,
+  .searchInput:not(:placeholder-shown) ~ & {
+    display: none;
+  }
+
+  @include below-tablet {
+    display: none;
+  }
+}
+
+// Mobile trigger: 36 px icon button with a 44 px hit area.
+.searchOpen {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  @include hit(4px, 4px);
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  &:hover {
+    background: var(--hover);
+    color: var(--text);
+  }
+
+  @include below-tablet {
+    display: inline-flex;
+  }
+}
+
+// Theme icons are swapped with CSS so the first paint already matches the stored theme.
+.themeSun,
+.themeMoon {
+  display: none;
+}
+
+:global([data-theme='dark']) .themeSun {
+  display: block;
+}
+
+:global([data-theme='light']) .themeMoon {
+  display: block;
+}
+
+// Before theme-init.js has run (or without JS) default to the moon (light theme).
+:global(html:not([data-theme])) .themeMoon {
+  display: block;
+}
+
+// ---- Reader menu ----
+
+.readerLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 32px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: var(--text-base);
+  font-weight: 500;
+  text-decoration: none;
+  @include hit(0px, 6px);
+
+  &:hover {
+    background: var(--hover);
+    text-decoration: none;
+  }
+}
+
+.readerAvatar {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.readerInitial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-strong);
+  color: var(--on-accent);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.readerName {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  @include below-tablet {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+}
+
+.notifyDot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--danger);
+  box-sizing: content-box;
+}
+
+.loginPlaceholder {
+  display: inline-block;
+  width: 60px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.5;
+  }
+}

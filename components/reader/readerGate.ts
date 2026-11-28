@@ -1,0 +1,30 @@
+import { getServerSession } from 'next-auth'
+import { notFound, redirect } from 'next/navigation'
+
+import { authOptions } from '@/lib/auth/authOptions'
+import { config } from '@/lib/config'
+
+/** Server-side guard for the reader pages (use from server components only). */
+export function ensureReadersEnabled(): void {
+  if (!config.features.readers) notFound()
+}
+
+/** 404 when readers are off, redirect to sign-in when there is no session. Returns the display name and avatar id. */
+export async function requireReaderPage(path: string): Promise<{ displayName: string; avatarId: string | null }> {
+  ensureReadersEnabled()
+  const session = await getServerSession(authOptions)
+  const readerId = (session as { readerId?: number } | null)?.readerId
+  if (!session || typeof readerId !== 'number') {
+    redirect(`/auth/signin?callbackUrl=${encodeURIComponent(path)}`)
+  }
+  return { displayName: session.user?.name ?? '', avatarId: session.avatarId ?? null }
+}
+
+/** Redirects a signed-in reader away from the sign-in, sign-up and forgot pages. */
+export async function redirectIfSignedIn(): Promise<void> {
+  ensureReadersEnabled()
+  const session = await getServerSession(authOptions)
+  if ((session as { readerId?: number } | null)?.readerId !== undefined) redirect('/reader/profile')
+}
+
+export const NOINDEX = { index: false, follow: false } as const

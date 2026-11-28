@@ -1,0 +1,275 @@
+// Home page, featured block and the two-column page layout (main + sticky aside).
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-bottom: var(--space-2);
+}
+
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+
+  // The side panel lists the categories from 1024 px.
+  @media (min-width: 1024px) {
+    display: none;
+  }
+
+  a {
+    min-height: 32px;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  a:hover {
+    background: var(--surface-2);
+    text-decoration: none;
+  }
+}
+
+// ---- home: main column + full-height categories panel ----
+
+.homeLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 1fr) 200px;
+  }
+}
+
+.homeMain {
+  min-width: 0;
+  padding-block: var(--space-8) var(--space-12);
+
+  @media (min-width: 1024px) {
+    padding-right: var(--space-8);
+  }
+}
+
+// The column stretches to the footer (grid default), drawing one full-length divider.
+.panel {
+  display: none;
+
+  @media (min-width: 1024px) {
+    display: block;
+    min-width: 0;
+    border-left: 1px solid var(--border);
+    // Plus .panelInner's 8 px side padding = 24 px from the divider, as before.
+    padding-left: var(--space-4);
+  }
+}
+
+// Sticks under the header; scrolls on its own if the list is taller than the viewport.
+.panelInner {
+  position: sticky;
+  top: var(--header-height);
+  max-height: calc(100vh - var(--header-height));
+  max-height: calc(100dvh - var(--header-height));
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  overscroll-behavior: contain;
+  scrollbar-width: none; // vertical scroll still works (wheel, touch, keyboard), no visible bar
+  // Room for the topic links' negative side margin (hover background) so nothing is clipped.
+  padding: var(--space-8) var(--space-2);
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+// Lead story on top; up to three more stories below it in a row from 768 px.
+.featured {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  border-top: 1px solid var(--border);
+
+  > * {
+    position: relative;
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--space-6);
+    border-top: 0;
+
+    > * {
+      border-top: 1px solid var(--border);
+      border-bottom: 0;
+    }
+  }
+}
+
+.sectionLink {
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.sectionTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+// ---- two-column layout ----
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: start;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+}
+
+.main {
+  min-width: 0;
+}
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+
+  @media (min-width: 1024px) {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-6));
+  }
+}
+
+.widgetTitle {
+  margin: 0 0 var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+.widgetList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Compact, neutral Topics list: 13 px names, ~6 px vertical padding, 14 px icons. Never accent coloured.
+.topicLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px var(--space-2);
+  margin-inline: calc(var(--space-2) * -1);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 20px;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--surface-2);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  @media (pointer: coarse) {
+    min-height: var(--tap);
+  }
+}
+
+.child {
+  padding-left: var(--space-5);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+// Home side panel: 12 px, tighter rows, muted until hover.
+.topicLinkSm {
+  gap: 6px;
+  padding-block: 4px;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--text);
+  }
+
+  &.child {
+    padding-left: var(--space-5);
+    font-size: var(--text-xs);
+  }
+}
+
+// Popular: numbered, two-line clamp, 12 px.
+.popularList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    gap: var(--space-2);
+    align-items: baseline;
+  }
+}
+
+.popularRank {
+  flex: none;
+  width: 1ch;
+  color: var(--text-subtle);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.popularLink {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  text-decoration: none;
+
+  &:visited {
+    color: var(--text-muted);
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--text);
+    text-decoration: none;
+  }
+}
+
+.latestList > * {
+  position: relative;
+  border-bottom: 1px solid var(--border);
+}

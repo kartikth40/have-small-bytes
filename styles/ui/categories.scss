@@ -1,0 +1,96 @@
+// Category icon colours. Only icons are coloured; badges are neutral. Apply
+// `data-cat-color="<name>"` on any element (CategoryBadge and CategoryIcon do it for you) and read
+// `--cat-icon` inside it: a soft mid-tone, >= 3:1 on the page and surface backgrounds.
+// Names must match lib/categoryColors.ts (CATEGORY_COLORS). Hues: blue 212, teal 172, amber 38,
+// indigo 245, rose 345, plum 290, terracotta 16, green 142, sage 95, slate 220 (low saturation).
+
+@use 'sass:list';
+@use 'sass:map';
+
+// name: (light, dark)
+$palette: (
+  'blue': (#4a7fb8, #5a85b8),
+  'teal': (#3a8d7f, #4fa090),
+  'amber': (#b07a1e, #b8893a),
+  'indigo': (#6366b8, #7a7dd0),
+  'rose': (#bd5a78, #c4728c),
+  'plum': (#9060a8, #a578bf),
+  'terracotta': (#bd6a4a, #c27a5c),
+  'green': (#3f9160, #55a770),
+  'sage': (#728a50, #7a9358),
+  'slate': (#6f7787, #8890a0),
+);
+
+// Unknown or missing colour: behaves like slate.
+:root {
+  --cat-icon: #{list.nth(map.get($palette, 'slate'), 1)};
+}
+
+[data-theme='dark'] {
+  --cat-icon: #{list.nth(map.get($palette, 'slate'), 2)};
+}
+
+@each $name, $tones in $palette {
+  [data-cat-color='#{$name}'] {
+    --cat-icon: #{list.nth($tones, 1)};
+  }
+
+  [data-theme='dark'] [data-cat-color='#{$name}'] {
+    --cat-icon: #{list.nth($tones, 2)};
+  }
+}
+
+// ---- CategoryBadge / CategoryIcon (used by components/ui/*) ----
+
+.cat-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 2px 8px 2px 6px;
+  // Neutral pill: the category colour appears only on the icon (--cat-icon).
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1.33;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+
+  &--md {
+    padding: 3px 10px 3px 8px;
+    font-size: var(--text-sm);
+  }
+
+  &__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+// Keeps a 44 px tap area around the small pill.
+a.cat-badge {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -10px -2px;
+  }
+}
+
+a.cat-badge:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.cat-icon {
+  display: inline-block;
+  flex: none;
+  color: var(--cat-icon);
+  vertical-align: -0.125em;
+}

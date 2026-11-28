@@ -1,0 +1,23 @@
+# nginx log rotation for blog.kartikthakur.dev (Requirement 17.4).
+# Install: sudo install -m 644 ops/logrotate/hsb-nginx /etc/logrotate.d/hsb-nginx
+# Check:   sudo logrotate -d /etc/logrotate.d/hsb-nginx   (dry run)
+#
+# Use the HSB log names only. The other project's logs and the stock /etc/logrotate.d/nginx
+# stay as they are. Add `access_log /var/log/nginx/hsb.access.log;` and
+# `error_log /var/log/nginx/hsb.error.log;` to the hsb vhost so these files exist.
+/var/log/nginx/hsb.*.log {
+    daily
+    maxsize 10M
+    rotate 14
+    missingok
+    notifempty
+    compress
+    delaycompress
+    create 0640 www-data adm
+    sharedscripts
+    postrotate
+        if [ -f /run/nginx.pid ]; then
+            kill -USR1 "$(cat /run/nginx.pid)"
+        fi
+    endscript
+}

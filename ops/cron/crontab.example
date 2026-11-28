@@ -1,0 +1,19 @@
+# Crontab for user `hsb` (install with: crontab -e). Times are server time.
+# Scripts live in /opt/hsb/shared/bin (copied from ops/cron and ops/backup by the deploy).
+# Secrets are read from /opt/hsb/shared/.env by the scripts. Nothing secret appears in this file.
+#
+# cron has a minimal PATH. Add the nvm Node bin directory so `pm2` and `node` resolve. Replace the
+# Node version directory with the output of: dirname "$(command -v pm2)"  (run as hsb).
+SHELL=/bin/bash
+PATH=/home/hsb/.nvm/versions/node/REPLACE_WITH_NODE_VERSION/bin:/usr/local/bin:/usr/bin:/bin
+
+# Payload job queue: scheduled publish and cleanup tasks (every minute)
+* * * * * /opt/hsb/shared/bin/run-jobs.sh >>/opt/hsb/shared/logs/run-jobs.log 2>&1
+
+# Trend entry and disk check (every 15 minutes)
+*/15 * * * * /opt/hsb/shared/bin/trend.sh >>/opt/hsb/shared/logs/trend-cron.log 2>&1
+
+# Weekly backup, Sunday 02:00 (always a full media archive on Sundays), to GitHub Releases
+# (ops/backup/github-release.sh), then pruning. Restore: /opt/hsb/shared/bin/restore.sh
+# Needs AGE_RECIPIENT, BACKUP_UPLOAD_CMD, BACKUP_PRUNE_CMD, BACKUP_GH_REPO and the token file.
+0 2 * * 0 /opt/hsb/shared/bin/backup.sh >>/opt/hsb/shared/logs/backup.log 2>&1

@@ -1,0 +1,69 @@
+/**
+ * Email sending (design section 8). Server-only module. Never logs the address, the body or the
+ * API key; only a hashed address prefix.
+ */
+import 'server-only'
+
+import { createHash } from 'node:crypto'
+
+import { config } from '@/lib/config'
+
+export type EmailMessage = { to: string; subject: string; text: string }
+
+export type SendEmailOptions = {
+  fetchImpl?: typeof fetch
+  timeoutMs?: number
+}
+
+export class EmailError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'EmailError'
+  }
+}
+
+const RESEND_URL = 'https://api.resend.com/emails'
+const DEFAULT_TIMEOUT_MS = 5000
+
+/** First 8 hex characters of SHA-256 of the lowercased address, for log correlation only. */
+export function hashedEmailPrefix(email: string): string {
+  return createHash('sha256').update(email.trim().toLowerCase()).digest('hex').slice(0, 8)
+}
+
+export async function sendEmail(message: EmailMessage, options: SendEmailOptions = {}): Promise<void> {
+  const tag = hashedEmailPrefix(message.to)
+
+  if (config.emailTransport === 'console') {
+    if (config.nodeEnv === 'production') {
+      throw new EmailError('console email transport is not allowed in production')
+    }
+    // Local development only: the body is printed so the OTP can be read from the log.
+    console.log(`[email:console] to#${tag} subject="${message.subject}"\n${message.text}`)
+    return
+  }
+
+  const apiKey = config.resendApiKey
+  const from = config.emailFrom
+  if (!apiKey || !from) throw new EmailError('resend transport is not configured')
+
+  const doFetch = options.fetchImpl ?? fetch
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? DEFAULT_TIMEOUT_MS)
+  try {
+    const response = await doFetch(RESEND_URL, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from, to: [message.to], subject: message.subject, text: message.text }),
+      signal: controller.signal,
+    })
+    if (!response.ok) {
+      throw new EmailError(`resend responded with status ${response.status} for to#${tag}`)
+    }
+  } catch (error) {
+    if (error instanceof EmailError) throw error
+    const reason = error instanceof Error && error.name === 'AbortError' ? 'timed out' : 'request failed'
+    throw new EmailError(`resend ${reason} for to#${tag}`)
+  } finally {
+    clearTimeout(timer)
+  }
+}

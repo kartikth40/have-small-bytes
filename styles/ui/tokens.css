@@ -1,0 +1,161 @@
+/*
+ * Design tokens (Linear-style system). Colour values must stay identical to lib/tokens.ts.
+ * Light is the default (:root). [data-theme='dark'] is set on <html> by /theme-init.js and ThemeToggle.
+ * Contrast ratios are recorded in styles/ui/README.md.
+ *
+ * Font families: next/font in app/(frontend)/layout.tsx defines --font-sans (Geist), --font-mono
+ * (Geist Mono) and --font-body (Inter, article body) on <html>. Do NOT redefine those three names here;
+ * use the full stacks --font-ui / --font-code / --font-reading below.
+ */
+:root {
+  color-scheme: light;
+
+  /* Colour */
+  --bg: #ffffff;
+  --surface: #f8f9fa;
+  --surface-2: #f1f2f4;
+  --border: #e6e7ea;
+  --border-strong: #d7d9de;
+  --control-border: #80858e; /* form control outline, >= 3:1 */
+  --text: #111214;
+  --text-muted: #5c6068;
+  --text-subtle: #8a8f98; /* decorative only, never for readable text */
+  --accent: #4f5bd5; /* links, focus ring, active nav */
+  --accent-strong: #4f5bd5; /* primary button bg, white text on it */
+  --accent-hover: #4450c0;
+  --on-accent: #ffffff;
+  --focus: #4f5bd5;
+  --success: #167a45;
+  --warning: #9a5b00;
+  --danger: #c4343a;
+  --danger-strong: #c4343a; /* danger button bg, white text on it */
+
+  /* Translucent layers */
+  --bg-glass: rgba(255, 255, 255, 0.82);
+  --overlay: rgba(17, 18, 20, 0.4);
+  --hover: rgba(17, 18, 20, 0.05); /* subtle hover wash on transparent controls */
+  --selection: rgba(79, 91, 213, 0.2);
+
+  /* Shadows: very subtle, mostly for popovers */
+  --shadow-sm: 0 1px 2px rgba(17, 18, 20, 0.05);
+  --shadow-popover: 0 8px 24px rgba(17, 18, 20, 0.1), 0 1px 3px rgba(17, 18, 20, 0.06);
+
+  /* Code blocks */
+  --code-bg: var(--surface);
+  --code-fg: var(--text);
+  --code-border: var(--border);
+  --code-num: var(--text-muted);
+
+  /* Font stacks */
+  --font-ui: var(--font-sans), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-code: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --font-reading: var(--font-body), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Type scale: size + matching line height */
+  --text-xs: 0.75rem; /* 12 */
+  --leading-xs: 1rem;
+  --text-sm: 0.8125rem; /* 13 */
+  --leading-sm: 1.25rem;
+  --text-base: 0.875rem; /* 14 */
+  --leading-base: 1.375rem;
+  --text-md: 0.9375rem; /* 15, body */
+  --leading-md: 1.6;
+  --text-lg: 1rem; /* 16 */
+  --leading-lg: 1.625rem;
+  --text-xl: 1.125rem; /* 18 */
+  --leading-xl: 1.75rem;
+  --text-2xl: 1.25rem; /* 20 */
+  --leading-2xl: 1.75rem;
+  --text-3xl: 1.5rem; /* 24 */
+  --leading-3xl: 2rem;
+  --text-4xl: 1.875rem; /* 30 */
+  --leading-4xl: 2.25rem;
+  --text-5xl: 2.25rem; /* 36 */
+  --leading-5xl: 2.5rem;
+  --text-6xl: 2.75rem; /* 44 */
+  --leading-6xl: 3rem;
+
+  --tracking-tight: -0.02em;
+  --tracking-snug: -0.011em;
+  --tracking-caps: 0.06em;
+
+  /* Spacing, 4 px grid (1 unit = 0.25rem) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 1.75rem;
+  --space-8: 2rem;
+  --space-9: 2.25rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-14: 3.5rem;
+  --space-16: 4rem;
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --page-max: 1200px;
+  --content-max: 720px;
+  --measure: 68ch;
+  --gutter: 16px;
+  --header-height: 56px;
+  --tap: 44px;
+
+  /* Motion */
+  --dur-fast: 100ms;
+  --dur: 160ms;
+  --dur-slow: 240ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Z layers */
+  --z-header: 50;
+  --z-popover: 60;
+  --z-toast: 9000;
+  --z-skip: 10000;
+
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: 24px;
+  }
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #0b0c0e;
+  --surface: #111214;
+  --surface-2: #17181b;
+  --border: #23252a;
+  --border-strong: #2e3035;
+  --control-border: #6b7078;
+  --text: #edeef0;
+  --text-muted: #8a8f98;
+  --text-subtle: #62666d;
+  --accent: #7c86ff;
+  --accent-strong: #5e6ad2;
+  --accent-hover: #5560c7;
+  --on-accent: #ffffff;
+  --focus: #7c86ff;
+  --success: #3fb97c;
+  --warning: #e5a23b;
+  --danger: #f0716f;
+  --danger-strong: #c4343a;
+
+  --bg-glass: rgba(11, 12, 14, 0.8);
+  --overlay: rgba(0, 0, 0, 0.6);
+  --hover: rgba(255, 255, 255, 0.06);
+  --selection: rgba(124, 134, 255, 0.3);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--border-strong);
+}

@@ -1,0 +1,235 @@
+// Post cards and lists. Image sizes follow styles/ui/README.md "Image rules".
+
+.card {
+  position: relative;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: var(--tracking-snug);
+  color: var(--text);
+  overflow-wrap: anywhere;
+
+  // Neutral in every variant (no accent colour); underline on hover and focus only.
+  a,
+  a:visited {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  a:hover,
+  a:focus-visible {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.excerpt {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2);
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+}
+
+.sep {
+  color: var(--text-subtle);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+// ---- default: grid card ----
+
+.default {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  transition: border-color var(--dur) var(--ease);
+
+  &:hover {
+    border-color: var(--border-strong);
+  }
+
+  .title {
+    font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+  }
+
+  // The title link covers the whole card; the category badge stays above it.
+  .title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-md);
+  }
+
+  .badgeSlot {
+    position: relative;
+    z-index: 1;
+    align-self: flex-start;
+  }
+}
+
+.thumbEmpty {
+  display: none;
+}
+
+// ---- row: Linear list row ----
+
+// Thumbnail on the left, then title, summary and meta.
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  transition: background-color var(--dur-fast) var(--ease);
+
+  &:hover {
+    background: var(--surface-2);
+  }
+
+  &:focus-within {
+    background: var(--surface-2);
+  }
+
+  .title {
+    font-size: var(--text-md);
+    line-height: var(--leading-md, 1.5);
+  }
+
+  .title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .excerpt {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .body {
+    flex: 1;
+    gap: var(--space-1);
+  }
+
+  .metaLine {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+  }
+
+  // Narrow phones: smaller thumbnail so the text keeps most of the width.
+  @media (max-width: 479px) {
+    gap: var(--space-3);
+    padding-inline: var(--space-2);
+
+    :global(.thumb--list) {
+      width: 80px;
+      max-width: 80px;
+      height: 45px;
+    }
+  }
+}
+
+// ---- compact: title + meta ----
+
+.compact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) 0;
+
+  .title {
+    font-size: var(--text-base);
+    line-height: var(--leading-base);
+  }
+
+  .title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+}
+
+// ---- feature: home lead ----
+
+.feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+
+  .title {
+    font-size: var(--text-3xl);
+    line-height: var(--leading-3xl);
+    letter-spacing: var(--tracking-tight);
+  }
+
+  .title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .badgeSlot {
+    position: relative;
+    z-index: 1;
+    align-self: flex-start;
+  }
+
+  .body {
+    gap: var(--space-3);
+  }
+
+  .excerpt {
+    font-size: var(--text-md);
+    line-height: var(--leading-md, 1.6);
+  }
+
+  // Image left, text right. Equal columns so it fits beside the home side panel.
+  @media (min-width: 768px) {
+    &.hasImage {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-6);
+    }
+  }
+}
+
+// ---- list ----
+
+.rows {
+  display: block;
+  border-top: 1px solid var(--border);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-6);
+}

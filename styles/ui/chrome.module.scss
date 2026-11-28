@@ -1,0 +1,136 @@
+// Small shell pieces: back-to-top button, reading progress line, 404 page, empty state.
+
+// ---- Back to top ----
+
+.backToTop {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: var(--z-header);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-muted);
+  box-shadow: var(--shadow-popover);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition:
+    opacity var(--dur) var(--ease),
+    transform var(--dur) var(--ease),
+    visibility 0s linear var(--dur),
+    background-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  &:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  @media (pointer: coarse) {
+    width: var(--tap);
+    height: var(--tap);
+  }
+}
+
+.backToTopVisible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition-delay: 0s;
+}
+
+// ---- Reading progress ----
+
+.progressTrack {
+  position: fixed;
+  top: var(--header-height);
+  right: 0;
+  left: 0;
+  z-index: var(--z-header);
+  height: 2px;
+  pointer-events: none;
+}
+
+.progressBar {
+  width: 0;
+  height: 100%;
+  background: var(--accent);
+}
+
+// ---- 404 ----
+
+.notFound {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100dvh - var(--header-height) - 160px);
+  padding-block: var(--space-16);
+  text-align: center;
+}
+
+.notFoundCode {
+  color: var(--text-subtle);
+  font-size: clamp(5rem, 18vw, 9rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-feature-settings: 'tnum';
+}
+
+.notFoundTitle {
+  margin-top: var(--space-4);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-2xl);
+}
+
+.notFoundText {
+  margin-top: var(--space-2);
+  max-width: 40ch;
+  color: var(--text-muted);
+}
+
+.notFoundActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+}
+
+// ---- Empty state ----
+
+.emptyMessage {
+  color: var(--text);
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+
+.emptyLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--tap);
+  margin-top: var(--space-2);
+  color: var(--accent);
+  font-size: var(--text-base);
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}

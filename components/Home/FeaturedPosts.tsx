@@ -1,37 +1,35 @@
-import { getCategoryPosts, getFeaturedPosts } from '@/services'
-import styles from '../../app/page.module.scss'
-import { HeroCard, SideCard } from './FeaturedPostCard'
-import { postsType } from '@/utils/types/types'
+import type { AuthorView, PostCard as PostCardData, PostStatsView } from '@/lib/cal'
+import { PostCard } from '@/components/PostCard'
+import styles from '@/styles/ui/pages/home.module.scss'
 
-type Props = { categorySlug?: string }
+export type FeaturedPostsProps = {
+  /** First post is the feature card; up to three more become compact cards in a row below it. */
+  posts: PostCardData[]
+  author?: AuthorView
+  statsById?: Record<string, PostStatsView>
+}
 
-async function FeaturedPosts({ categorySlug = '' }: Props) {
-  let posts: postsType[] = []
-  if (!categorySlug) {
-    posts = (await getFeaturedPosts()) || []
-  } else {
-    posts = (await getCategoryPosts(categorySlug)) || []
-  }
-
+/** Home feature block. Renders nothing when empty. */
+export function FeaturedPosts({ posts, author, statsById }: FeaturedPostsProps) {
   if (posts.length === 0) return null
-
-  const [hero, ...rest] = posts
+  const [lead, ...rest] = posts
+  const side = rest.slice(0, 3)
 
   return (
-    <section className={styles.featuredPostsContainer}>
-      <h1>Featured Posts</h1>
-      <div className={styles.spotlightGrid}>
-        <HeroCard post={hero} />
-        {rest.length > 0 && (
-          <div className={styles.sideStack}>
-            {rest.slice(0, 3).map((post) => (
-              <SideCard post={post} key={post.slug} />
+    <section aria-labelledby="featured-title" className="stack-4">
+      <div className="section-header">
+        <h2 id="featured-title">Featured</h2>
+      </div>
+      <div className={styles.featured}>
+        <PostCard post={lead!} author={author} stats={statsById?.[lead!.id]} variant="feature" headingLevel={3} eager />
+        {side.length > 0 ? (
+          <div className={styles.side}>
+            {side.map((post) => (
+              <PostCard key={post.id} post={post} author={author} stats={statsById?.[post.id]} variant="compact" headingLevel={3} />
             ))}
           </div>
-        )}
+        ) : null}
       </div>
     </section>
   )
 }
-
-export default FeaturedPosts

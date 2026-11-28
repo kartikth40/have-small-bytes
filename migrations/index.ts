@@ -1,0 +1,27 @@
+import * as migration_20261122_163347 from './20261122_163347';
+import * as migration_20261127_164055 from './20261127_164055';
+import * as migration_20261127_174657 from './20261127_174657';
+import * as migration_20261127_201631_category_icon_and_palette from './20261127_201631_category_icon_and_palette';
+
+export const migrations = [
+  {
+    up: migration_20261122_163347.up,
+    down: migration_20261122_163347.down,
+    name: '20261122_163347',
+  },
+  {
+    up: migration_20261127_164055.up,
+    down: migration_20261127_164055.down,
+    name: '20261127_164055',
+  },
+  {
+    up: migration_20261127_174657.up,
+    down: migration_20261127_174657.down,
+    name: '20261127_174657',
+  },
+  {
+    up: migration_20261127_201631_category_icon_and_palette.up,
+    down: migration_20261127_201631_category_icon_and_palette.down,
+    name: '20261127_201631_category_icon_and_palette'
+  },
+];

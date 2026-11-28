@@ -1,0 +1,77 @@
+// react-toastify (v9) restyled with the design tokens. The container always renders the "light"
+// theme; every colour comes from the CSS custom properties, so it follows <html data-theme> with
+// no JavaScript. Imported after react-toastify/dist/ReactToastify.css.
+
+.Toastify {
+  --toastify-color-light: var(--surface-2);
+  --toastify-color-dark: var(--surface-2);
+  --toastify-text-color-light: var(--text);
+  --toastify-text-color-dark: var(--text);
+  --toastify-color-info: var(--accent);
+  --toastify-color-success: var(--success);
+  --toastify-color-warning: var(--warning);
+  --toastify-color-error: var(--danger);
+  --toastify-icon-color-info: var(--accent);
+  --toastify-icon-color-success: var(--success);
+  --toastify-icon-color-warning: var(--warning);
+  --toastify-icon-color-error: var(--danger);
+  --toastify-color-progress-light: var(--accent);
+  --toastify-color-progress-dark: var(--accent);
+  --toastify-toast-width: 360px;
+  --toastify-toast-min-height: 48px;
+  --toastify-font-family: var(--font-ui);
+  --toastify-z-index: var(--z-toast);
+
+  .Toastify__toast {
+    min-height: 48px;
+    margin-bottom: var(--space-2);
+    padding: var(--space-3);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    color: var(--text);
+    box-shadow: var(--shadow-popover);
+    font-family: var(--font-ui);
+    font-size: var(--text-base);
+    line-height: var(--leading-base);
+  }
+
+  .Toastify__toast-body {
+    padding: 0;
+    margin: 0;
+  }
+
+  .Toastify__close-button {
+    align-self: center;
+    color: var(--text-muted);
+    opacity: 1;
+
+    &:hover {
+      color: var(--text);
+    }
+  }
+
+  .Toastify__progress-bar {
+    height: 2px;
+    background: var(--accent);
+  }
+
+  .Toastify__toast--success .Toastify__progress-bar {
+    background: var(--success);
+  }
+
+  .Toastify__toast--warning .Toastify__progress-bar {
+    background: var(--warning);
+  }
+
+  .Toastify__toast--error .Toastify__progress-bar {
+    background: var(--danger);
+  }
+}
+
+@media (max-width: 480px) {
+  .Toastify .Toastify__toast-container {
+    width: 100vw;
+    padding: var(--space-3);
+  }
+}

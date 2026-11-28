@@ -1,0 +1,129 @@
+// Compact site footer (components/Footer.tsx).
+
+$tablet: 768px;
+
+.footer {
+  margin-top: var(--space-16);
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-muted);
+  font-size: var(--text-base);
+}
+
+.inner {
+  padding-block: var(--space-8) var(--space-6);
+}
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+
+  @media (min-width: $tablet) {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr) minmax(0, 0.7fr);
+    gap: var(--space-8) var(--space-12);
+  }
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  color: var(--text);
+  font-weight: 600;
+  letter-spacing: var(--tracking-snug);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: none;
+  }
+}
+
+.mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+
+.tagline {
+  margin-top: var(--space-2);
+  max-width: 28ch;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.heading {
+  margin-bottom: var(--space-2);
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: var(--leading-sm);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.topics {
+  columns: 2;
+  column-gap: var(--space-4);
+
+  @media (min-width: $tablet) {
+    columns: 3;
+  }
+
+  li {
+    break-inside: avoid;
+  }
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 34px;
+  color: var(--text-muted);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  &[aria-current='page'] {
+    color: var(--text);
+  }
+
+  @media (pointer: coarse) {
+    min-height: var(--tap);
+  }
+}
+
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-8);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+  font-size: var(--text-sm);
+}
+
+.copy {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--text-muted);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--text);
+    text-decoration: none;
+  }
+}

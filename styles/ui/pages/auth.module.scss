@@ -1,0 +1,74 @@
+// Auth pages (sign in, sign up, forgot password): a centred 400 px card.
+
+.page {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: min(720px, 80dvh);
+  padding: var(--space-10) var(--gutter) var(--space-16);
+}
+
+@media (min-width: 768px) {
+  .page {
+    align-items: center;
+    padding-block: var(--space-12);
+  }
+}
+
+.card {
+  width: 100%;
+  max-width: 400px;
+  padding: var(--space-8) var(--space-6);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+  text-align: center;
+}
+
+.logo {
+  display: inline-flex;
+  margin-bottom: var(--space-2);
+  border-radius: var(--radius-md);
+
+  img {
+    border-radius: var(--radius-md);
+  }
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-2xl);
+  line-height: var(--leading-2xl);
+  font-weight: 600;
+  letter-spacing: var(--tracking-tight);
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-base);
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
