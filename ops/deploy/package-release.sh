@@ -5,7 +5,8 @@
 # Contents of release.tgz (all at the archive root):
 #   server.js, .next/ (standalone server), .next/static, public/
 #   payload.config.ts, tsconfig.json, payload-types.ts and the source directories the Payload CLI
-#   imports (blocks, collections, globals, lib, server, components), migrations/, scripts/ (seed)
+#   imports (blocks, collections, globals, jobs, lib, server, components, types), migrations/,
+#   scripts/ (seed). Keep this list in step with the top-level imports of payload.config.ts.
 #   package.json (keeps "type": "module") and package-lock.json
 #   node_modules: `npm ci --omit=dev` (R-1, about 900 MB; @swc-node/register is a runtime dependency)
 #   ops/pm2, ops/deploy (scripts the VPS runs for this Release)
@@ -48,7 +49,7 @@ if [ -d public ]; then
 fi
 
 # 2. Sources the Payload CLI needs to load the config, plus migrations.
-for item in payload.config.ts payload-types.ts tsconfig.json blocks collections globals lib server components migrations scripts; do
+for item in payload.config.ts payload-types.ts tsconfig.json blocks collections globals jobs lib server components types migrations scripts; do
   if [ -e "$item" ]; then
     rm -rf "$STAGE/$item"
     cp -R "$item" "$STAGE/$item"
