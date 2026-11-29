@@ -114,27 +114,35 @@
   gap: var(--space-6);
 }
 
+// The smaller stories under the lead: no dividers, same tile hover as the post rows
+// (cards.module.scss .row). The grid bleeds by the tile padding + border so the text lines up
+// with the lead story; the transparent border keeps hover from shifting anything.
 .side {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
   min-width: 0;
-  border-top: 1px solid var(--border);
+  margin-inline: calc((var(--space-3) + 1px) * -1);
 
   > * {
     position: relative;
-    padding: var(--space-3) 0;
-    border-bottom: 1px solid var(--border);
+    padding: var(--space-3);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    transition:
+      background-color var(--dur-fast) var(--ease),
+      border-color var(--dur-fast) var(--ease);
+
+    &:hover,
+    &:focus-within {
+      background: var(--surface-2);
+      border-color: var(--border);
+    }
   }
 
   @media (min-width: 768px) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: var(--space-6);
-    border-top: 0;
-
-    > * {
-      border-top: 1px solid var(--border);
-      border-bottom: 0;
-    }
+    column-gap: var(--space-3);
   }
 }
 

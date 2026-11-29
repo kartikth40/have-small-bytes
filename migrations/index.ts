@@ -9,6 +9,8 @@ import * as migration_20261128_152529_reader_is_author from './20261128_152529_r
 import * as migration_20261128_155045_views_dedupe from './20261128_155045_views_dedupe';
 import * as migration_20261128_161514_reader_profile from './20261128_161514_reader_profile';
 import * as migration_20261128_164217_usernames_profile_views from './20261128_164217_usernames_profile_views';
+import * as migration_20261129_083733_support_link from './20261129_083733_support_link';
+import * as migration_20261129_084224_support_places from './20261129_084224_support_places';
 
 export const migrations = [
   {
@@ -64,6 +66,16 @@ export const migrations = [
   {
     up: migration_20261128_164217_usernames_profile_views.up,
     down: migration_20261128_164217_usernames_profile_views.down,
-    name: '20261128_164217_usernames_profile_views'
+    name: '20261128_164217_usernames_profile_views',
+  },
+  {
+    up: migration_20261129_083733_support_link.up,
+    down: migration_20261129_083733_support_link.down,
+    name: '20261129_083733_support_link',
+  },
+  {
+    up: migration_20261129_084224_support_places.up,
+    down: migration_20261129_084224_support_places.down,
+    name: '20261129_084224_support_places'
   },
 ];

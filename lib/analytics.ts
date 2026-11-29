@@ -20,6 +20,7 @@ export type AnalyticsEvent =
   | { name: 'like'; params: { post_id: string; liked: boolean; location: 'article' | 'card' } }
   | { name: 'comment'; params: { post_id: string; reply: boolean } }
   | { name: 'share'; params: { item_id: string; method: string; content_type: 'article' } }
+  | { name: 'support_click'; params: { location: 'article' | 'footer' | 'panel' } }
 
 export function track(event: AnalyticsEvent): void {
   gtag()?.('event', event.name, event.params ?? {})

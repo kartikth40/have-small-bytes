@@ -26,11 +26,29 @@ type SiteSettingsDoc = {
   tagline?: string | null
   defaultOgImage?: MediaInput | string | number | null
   socialLinks?: { platform?: string | null; url?: string | null }[] | null
+  support?: {
+    url?: string | null
+    showInArticle?: boolean | null
+    showInFooter?: boolean | null
+    showInPanel?: boolean | null
+  } | null
+}
+
+/** Only an https link is ever rendered (the admin validates too; this guards older rows). */
+function httpsOrNull(value: string | null | undefined): string | null {
+  if (typeof value !== 'string' || value.trim() === '') return null
+  try {
+    const url = new URL(value.trim())
+    return url.protocol === 'https:' ? url.toString() : null
+  } catch {
+    return null
+  }
 }
 
 export async function getSiteSettings(): Promise<SiteSettingsView> {
   const read = cached(
-    ['cal', 'site-settings'],
+    // v3: gained the support group; a new key keeps old cached entries from being read.
+    ['cal', 'site-settings', 'v3'],
     ['site-settings'],
     async (): Promise<SiteSettingsView> => {
       const payload = await getPayload({ config })
@@ -46,6 +64,13 @@ export async function getSiteSettings(): Promise<SiteSettingsView> {
         socialLinks: (doc.socialLinks ?? [])
           .filter((l): l is { platform: string; url: string } => Boolean(l.platform && l.url))
           .map((l) => ({ platform: l.platform, url: l.url })),
+        // A place never saved since the switches were added reads as null: on by default.
+        support: {
+          url: httpsOrNull(doc.support?.url),
+          article: doc.support?.showInArticle !== false,
+          footer: doc.support?.showInFooter !== false,
+          panel: doc.support?.showInPanel !== false,
+        },
       }
     },
     SITE_REVALIDATE_SECONDS,

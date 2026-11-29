@@ -1,0 +1,118 @@
+// "Buy me a coffee" (components/support). Quiet on purpose: soft card, one button, no motion.
+
+$bmc-yellow: #ffdd00;
+
+// ---- End of article ----
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-10);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  // A faint warm tint so it reads as a note from the author, not an ad block.
+  background: linear-gradient(135deg, color-mix(in srgb, $bmc-yellow 7%, var(--surface)) 0%, var(--surface) 60%);
+
+  // Phones: icon and text on one row, full-width button below.
+  @media (max-width: 560px) {
+    flex-wrap: wrap;
+    padding: var(--space-4);
+
+    .button {
+      flex-basis: 100%;
+    }
+  }
+}
+
+// Coffee cup in a soft yellow circle.
+.cardIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: color-mix(in srgb, $bmc-yellow 18%, transparent);
+  color: #c79200;
+}
+
+.cardText {
+  flex: 1;
+  min-width: 0;
+}
+
+.cardTitle {
+  margin: 0 0 2px;
+  color: var(--text);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: var(--leading-base);
+}
+
+.cardBody {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+// Buy Me a Coffee's own yellow with dark text: recognisable, and readable in both themes.
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: $bmc-yellow;
+  color: #1a1a1a;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+
+  &:visited {
+    color: #1a1a1a;
+  }
+
+  &:hover {
+    background: #ffe74d;
+    color: #1a1a1a;
+    text-decoration: none;
+  }
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  @media (pointer: coarse) {
+    min-height: var(--tap);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}
+
+// ---- Side panel: layout comes from the panel's .topicLink; this only tints the icon ----
+
+.inlineIcon {
+  svg {
+    flex: none;
+    color: #e0a800;
+  }
+}

@@ -3,6 +3,9 @@ import Link from 'next/link'
 
 import { getCategoryTree, listPosts, type PostCard as PostCardData } from '@/lib/cal'
 import { CategoryDot } from '@/components/ui/CategoryDot'
+import { getSupportUrl } from '@/components/support/SupportCard'
+import { CoffeeIcon, SupportLink } from '@/components/support/SupportLink'
+import supportStyles from '@/styles/ui/support.module.scss'
 import styles from '@/styles/ui/pages/home.module.scss'
 
 import type { StatsById } from './format'
@@ -130,7 +133,9 @@ export async function LatestWidget({ limit = 5 }: { limit?: number } = {}) {
 }
 
 /** RSS link for the side panel. */
-export function SubscribeWidget() {
+/** RSS, plus the "Buy me a coffee" link when one is set in Site settings. */
+export async function SubscribeWidget() {
+  const supportUrl = await getSupportUrl('panel')
   return (
     <section aria-labelledby="aside-subscribe">
       <h2 id="aside-subscribe" className={styles.widgetTitle}>
@@ -153,6 +158,16 @@ export function SubscribeWidget() {
         </svg>
         RSS feed
       </a>
+      {supportUrl ? (
+        <SupportLink
+          url={supportUrl}
+          location="panel"
+          className={`${styles.topicLink} ${styles.topicLinkSm} ${supportStyles.inlineIcon}`}
+        >
+          <CoffeeIcon size={12} />
+          Buy me a coffee
+        </SupportLink>
+      ) : null}
     </section>
   )
 }

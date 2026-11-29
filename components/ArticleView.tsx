@@ -20,6 +20,7 @@ import { PostCard } from './PostCard'
 import { ReadingProgress } from './ReadingProgress'
 import { RichText } from './rich-text/RichText'
 import { CategoryBadge } from './ui/CategoryBadge'
+import { SupportCard } from './support/SupportCard'
 import { ViewTracker } from './ViewTracker'
 
 /** Which interaction controls to render. Decided on the server from the FEATURE_* toggles. */
@@ -185,6 +186,9 @@ export function ArticleView({ post, draft = false, stats, author, related, inter
             <FeedbackButtons {...feedback} />
           </div>
         ) : null}
+
+        {/* After the article, before the comments. Not on drafts or demo posts. */}
+        {!draft && !post.demo ? <SupportCard postId={post.id} /> : null}
 
         {showInteractions ? <ViewTracker postId={post.id} readingTime={post.readingTime} /> : null}
 

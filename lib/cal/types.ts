@@ -122,6 +122,8 @@ export type SiteSettingsView = {
   tagline: string | null
   defaultOgImage: MediaView | null
   socialLinks: { platform: string; url: string }[]
+  /** "Buy me a coffee" link (https) and the places it is switched on. `url` null hides it everywhere. */
+  support: { url: string | null; article: boolean; footer: boolean; panel: boolean }
 }
 
 /** One sitemap row. The route builds the absolute URL from the slug. */

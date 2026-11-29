@@ -20,15 +20,9 @@ export async function register(): Promise<void> {
   const { preloadHighlighter } = await import('./lib/highlight')
   await preloadHighlighter()
 
-  const [{ log }, { realpathSync }, path] = await Promise.all([import('./lib/log'), import('node:fs'), import('node:path')])
-  let release = 'dev'
-  try {
-    // /opt/hsb/current is a symlink to /opt/hsb/releases/<release>.
-    release = path.basename(realpathSync(process.cwd()))
-  } catch {
-    // Keep 'dev'.
-  }
-  log.info('startup', 'ready', { release, node: process.version, env: process.env.NODE_ENV })
+  // Node built-ins live in lib/startup.ts: this file is also compiled for the Edge runtime.
+  const { logStartup } = await import('./lib/startup')
+  logStartup()
 }
 
 export const onRequestError: Instrumentation.onRequestError = async (error, request, context) => {

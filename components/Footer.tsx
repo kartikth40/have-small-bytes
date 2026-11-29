@@ -2,6 +2,8 @@ import Link from 'next/link'
 import { getAuthor, getCategoryTree, type CategoryNode } from '@/lib/cal'
 import { BRAND } from '@/lib/brand'
 import styles from '@/styles/ui/footer.module.scss'
+import { getSupportUrl } from './support/SupportCard'
+import { SupportLink } from './support/SupportLink'
 import { CategoryDot } from './ui/CategoryDot'
 
 /**
@@ -23,6 +25,8 @@ export async function Footer() {
   } catch {
     tree = []
   }
+
+  const supportUrl = await getSupportUrl('footer')
 
   const year = new Date().getFullYear()
   const copy = `© ${year} ${BRAND.author}`
@@ -67,6 +71,13 @@ export async function Footer() {
                   RSS
                 </a>
               </li>
+              {supportUrl ? (
+                <li>
+                  <SupportLink url={supportUrl} location="footer" className={styles.link}>
+                    Buy me a coffee
+                  </SupportLink>
+                </li>
+              ) : null}
             </ul>
           </div>
         </nav>

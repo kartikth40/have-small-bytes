@@ -1003,6 +1003,18 @@ export interface SiteSetting {
       }[]
     | null;
   /**
+   * Leave the link empty to hide it everywhere, or untick a place to hide it only there.
+   */
+  support?: {
+    /**
+     * Must start with https://.
+     */
+    url?: string | null;
+    showInArticle?: boolean | null;
+    showInFooter?: boolean | null;
+    showInPanel?: boolean | null;
+  };
+  /**
    * Turn site features on or off without a restart. Each switch only works while the matching flag in flags.env (or .env on the server) is true.
    */
   features?: {
@@ -1079,6 +1091,14 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         platform?: T;
         url?: T;
         id?: T;
+      };
+  support?:
+    | T
+    | {
+        url?: T;
+        showInArticle?: T;
+        showInFooter?: T;
+        showInPanel?: T;
       };
   features?:
     | T

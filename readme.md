@@ -2,7 +2,7 @@
 
 **Big ideas. Small reads.**
 
-Kartik Thakur's personal blog. It is planned to go live at <https://blog.kartikthakur.dev> (not live yet).
+Kartik Thakur's personal blog. live at <https://blog.kartikthakur.dev>.
 
 ## Features
 
