@@ -12,6 +12,7 @@ import { verifyOrDummy } from '@/lib/auth/password'
 import { isLocked } from '@/lib/auth/lockout'
 import { getSql } from '@/lib/cal/sql'
 import { config } from '@/lib/config'
+import { emailTag, log } from '@/lib/log'
 import { checkPolicy, type PolicyName } from '@/lib/rateLimit/policies'
 import type { CheckResult } from '@/lib/rateLimit/window'
 
@@ -54,10 +55,16 @@ export async function authenticateReader(
 
   if (options.checkIp) {
     const byIp = await limiter('login', input.ip)
-    if (!byIp.ok) return { ok: false, reason: 'rate-limited', retryAfterSeconds: byIp.retryAfterSeconds }
+    if (!byIp.ok) {
+      log.warn('auth', 'sign-in rate limited', { by: 'ip', ip: input.ip })
+      return { ok: false, reason: 'rate-limited', retryAfterSeconds: byIp.retryAfterSeconds }
+    }
   }
   const byAccount = await limiter('login-account', email)
-  if (!byAccount.ok) return { ok: false, reason: 'rate-limited', retryAfterSeconds: byAccount.retryAfterSeconds }
+  if (!byAccount.ok) {
+    log.warn('auth', 'sign-in rate limited', { by: 'account', to: emailTag(email), ip: input.ip })
+    return { ok: false, reason: 'rate-limited', retryAfterSeconds: byAccount.retryAfterSeconds }
+  }
 
   const sql = await getSql()
   const found = await sql.query<ReaderRow>(
@@ -67,7 +74,10 @@ export async function authenticateReader(
   const reader = found.rows[0]
 
   // A locked account is rejected without verifying the password; the lock is not extended.
-  if (reader && isLocked(reader.locked_until, Date.now())) return { ok: false, reason: 'locked' }
+  if (reader && isLocked(reader.locked_until, Date.now())) {
+    log.warn('auth', 'sign-in refused: account locked', { reader: reader.id, ip: input.ip })
+    return { ok: false, reason: 'locked' }
+  }
 
   const passwordOk = await verifyOrDummy(input.password, reader?.password_hash)
 
@@ -77,16 +87,24 @@ export async function authenticateReader(
       const lockSeconds = (options.lockMinutes ?? config.loginLockMinutes) * 60
       // One statement: increment, and lock + reset the counter at the maximum. Rows that became
       // locked in the meantime are left untouched.
-      await sql.query(
+      const updated = await sql.query<{ locked: boolean }>(
         `UPDATE readers SET
            failed_attempts = CASE WHEN COALESCE(failed_attempts, 0) + 1 >= $2::int THEN 0
                                   ELSE COALESCE(failed_attempts, 0) + 1 END,
            locked_until = CASE WHEN COALESCE(failed_attempts, 0) + 1 >= $2::int
                                THEN now() + make_interval(secs => $3::double precision)
                                ELSE NULL END
-         WHERE id = $1 AND (locked_until IS NULL OR locked_until <= now())`,
+         WHERE id = $1 AND (locked_until IS NULL OR locked_until <= now())
+         RETURNING locked_until IS NOT NULL AS locked`,
         [reader.id, max, lockSeconds],
       )
+      if (updated.rows[0]?.locked) {
+        log.warn('auth', 'account locked after failed sign-ins', { reader: reader.id, ip: input.ip, minutes: lockSeconds / 60 })
+      } else {
+        log.info('auth', 'sign-in failed: wrong password', { reader: reader.id, ip: input.ip })
+      }
+    } else {
+      log.info('auth', 'sign-in failed: no account', { to: emailTag(email), ip: input.ip })
     }
     return { ok: false, reason: 'invalid' }
   }
@@ -96,5 +114,6 @@ export async function authenticateReader(
      WHERE id = $1 AND (COALESCE(failed_attempts, 0) <> 0 OR locked_until IS NOT NULL)`,
     [reader.id],
   )
+  log.info('auth', 'signed in', { reader: reader.id, ip: input.ip })
   return { ok: true, reader: { readerId: reader.id, displayName: reader.display_name, avatarId: reader.avatar_id ?? null } }
 }

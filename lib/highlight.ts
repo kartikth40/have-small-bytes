@@ -11,6 +11,8 @@
 import 'server-only'
 
 import { createHash } from 'node:crypto'
+
+import { log } from './log'
 import { createHighlighterCore, type HighlighterCore, type ShikiTransformer } from 'shiki/core'
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
 
@@ -121,7 +123,7 @@ export async function preloadHighlighter(): Promise<void> {
   try {
     await getHighlighter()
   } catch (err) {
-    console.error('[highlight] preload failed:', err instanceof Error ? err.message : 'unknown error')
+    log.error('highlight', 'preload failed', err)
   }
 }
 
@@ -202,7 +204,7 @@ export async function highlight(
     cacheSet(key, html)
     return { html }
   } catch (err) {
-    console.error('[highlight] fallback used:', err instanceof Error ? err.message : 'unknown error')
+    log.warn('highlight', 'fallback used', { error: err instanceof Error ? err.message : 'unknown error' })
     return { html: fallbackHtml(typeof code === 'string' ? code : '') }
   }
 }

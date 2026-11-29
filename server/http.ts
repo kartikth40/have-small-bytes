@@ -12,6 +12,7 @@ import type { z } from 'zod'
 
 import { getFeatures } from '@/lib/cal'
 import { config } from '@/lib/config'
+import { log } from '@/lib/log'
 import { getClientIp } from '@/lib/rateLimit/clientIp'
 import { checkPolicy, type PolicyName } from '@/lib/rateLimit/policies'
 import type { CheckResult } from '@/lib/rateLimit/window'
@@ -168,6 +169,8 @@ export function handle<S extends z.ZodType | undefined = undefined>(
   const limiter: Limiter = routeConfig.limiter ?? ((name, subject) => checkPolicy(name, subject))
 
   return async function routeHandler(request: Request): Promise<Response> {
+    // Path only: query strings can hold search terms or usernames.
+    const route = `${request.method} ${new URL(request.url).pathname}`
     try {
       // Live switches: flags.env / .env limit AND Site settings -> Features (lib/features.ts).
       if (routeConfig.feature && !(await getFeatures())[routeConfig.feature]) {
@@ -176,7 +179,10 @@ export function handle<S extends z.ZodType | undefined = undefined>(
 
       const siteUrl = routeConfig.siteUrl ?? config.siteUrl
       if ((routeConfig.checkOrigin ?? true) && STATE_CHANGING.has(request.method)) {
-        if (!isOriginAllowed(request.headers, siteUrl)) return jsonResponse({ error: 'access denied' }, 403)
+        if (!isOriginAllowed(request.headers, siteUrl)) {
+          log.warn('http', 'cross-site request blocked', { route, origin: request.headers.get('origin') })
+          return jsonResponse({ error: 'access denied' }, 403)
+        }
       }
 
       const ip = getClientIp(request.headers)
@@ -185,7 +191,10 @@ export function handle<S extends z.ZodType | undefined = undefined>(
       for (const rule of rules) {
         if (rule.subject !== 'ip') continue
         const result = await limiter(rule.policy, ip)
-        if (!result.ok) return rateLimited(result.retryAfterSeconds)
+        if (!result.ok) {
+          log.warn('rate-limit', 'limit reached', { route, policy: rule.policy, ip })
+          return rateLimited(result.retryAfterSeconds)
+        }
       }
 
       let session: ReaderSession | null = null
@@ -218,7 +227,11 @@ export function handle<S extends z.ZodType | undefined = undefined>(
         // Where no account identifier exists, only the per-IP policy applies (12.1).
         if (subject === null || subject === undefined || subject === '') continue
         const result = await limiter(rule.policy, subject)
-        if (!result.ok) return rateLimited(result.retryAfterSeconds)
+        if (!result.ok) {
+          // Account subjects are emails or reader ids: log the reader id only.
+          log.warn('rate-limit', 'limit reached', { route, policy: rule.policy, ip, reader: session?.readerId })
+          return rateLimited(result.retryAfterSeconds)
+        }
       }
 
       const result = await fn({ request, ip, session, input: input as HandlerContext<S>['input'] })
@@ -228,12 +241,11 @@ export function handle<S extends z.ZodType | undefined = undefined>(
         return jsonResponse({ error: error.message, errors: error.fields }, error.status, error.headers)
       }
       if (error instanceof HttpError) {
+        // Expected 4xx answers are not logged; a deliberate 5xx was already logged where it was thrown.
         return jsonResponse({ error: error.message }, error.status, error.headers)
       }
-      // Log the error type and message only; nothing is returned to the client.
-      const name = error instanceof Error ? error.name : 'UnknownError'
-      const message = error instanceof Error ? error.message : 'non-error thrown'
-      console.error(`[http] unhandled ${name}: ${message}`)
+      // Logged with route and stack; the client only gets a generic message.
+      log.error('http', 'unhandled error', error, { route })
       return jsonResponse({ error: 'internal error' }, 500)
     }
   }

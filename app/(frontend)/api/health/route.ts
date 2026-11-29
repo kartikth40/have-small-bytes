@@ -2,6 +2,8 @@ import config from '@payload-config'
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 
+import { log } from '@/lib/log'
+
 export const dynamic = 'force-dynamic'
 
 const NO_STORE = { 'Cache-Control': 'no-store' }
@@ -22,10 +24,14 @@ export async function GET(): Promise<Response> {
     const payload = await getPayload({ config })
     await payload.db.pool.query('select 1')
     return true
-  })().catch(() => false)
+  })().catch((error: unknown) => {
+    log.error('health', 'database check failed', error)
+    return false
+  })
 
   const ok = await Promise.race([check, timeout])
   if (timer) clearTimeout(timer)
+  if (!ok) log.warn('health', 'unhealthy', { timeout_ms: TIMEOUT_MS })
 
   return NextResponse.json(
     { status: ok ? 'ok' : 'unavailable' },

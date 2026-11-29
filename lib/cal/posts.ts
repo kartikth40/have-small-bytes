@@ -11,6 +11,7 @@ import 'server-only'
 import config from '@payload-config'
 import { getPayload, type Where } from 'payload'
 
+import { log } from '../log'
 import { selectRelated, RELATED_LIMIT, type CandidateCard } from '../related'
 
 import { cached } from './cache'
@@ -59,8 +60,9 @@ async function readLatestById(id: string): Promise<PostView | null> {
       overrideAccess: true,
     })
     return doc ? toPostView(doc as unknown as PostInput) : null
-  } catch {
-    // Payload throws NotFound for an unknown id.
+  } catch (error) {
+    // Payload throws NotFound for an unknown id. Anything else (database down) is a real failure.
+    if ((error as { name?: unknown } | null)?.name !== 'NotFound') log.error('posts', 'post lookup failed', error)
     return null
   }
 }

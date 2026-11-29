@@ -11,6 +11,7 @@ import 'server-only'
 import config from '@payload-config'
 import { getPayload, type PayloadRequest, type Where } from 'payload'
 
+import { log } from '@/lib/log'
 import { HttpError } from '@/server/http'
 
 export const DELETION_FAILED_MESSAGE = 'deletion failed'
@@ -25,7 +26,10 @@ export async function deleteReaderAccount(readerId: number | string): Promise<vo
   const payload = await getPayload({ config })
 
   const transactionID = await payload.db.beginTransaction()
-  if (!transactionID) throw new HttpError(500, DELETION_FAILED_MESSAGE)
+  if (!transactionID) {
+    log.error('account', 'deletion failed: no transaction', undefined, { reader: readerId })
+    throw new HttpError(500, DELETION_FAILED_MESSAGE)
+  }
 
   // One request object carries the transaction id and the system flag through every call.
   const req = { payload, transactionID, context: { system: true } } as unknown as PayloadRequest
@@ -74,15 +78,14 @@ export async function deleteReaderAccount(readerId: number | string): Promise<vo
     await payload.delete({ collection: 'readers', id: readerId, overrideAccess: true, req })
 
     await payload.db.commitTransaction(transactionID)
+    log.info('account', 'reader deleted', { reader: readerId, comments: commentIds.length })
   } catch (error) {
     try {
       await payload.db.rollbackTransaction(transactionID)
     } catch (rollbackError) {
-      const message = rollbackError instanceof Error ? rollbackError.message : 'unknown'
-      console.error(`[deleteAccount] rollback failed: ${message}`)
+      log.error('account', 'rollback failed', rollbackError, { reader: readerId })
     }
-    const message = error instanceof Error ? error.message : 'unknown'
-    console.error(`[deleteAccount] failed for reader ${String(readerId)}: ${message}`)
+    log.error('account', 'deletion failed', error, { reader: readerId })
     throw new HttpError(500, DELETION_FAILED_MESSAGE)
   }
 }

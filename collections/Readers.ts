@@ -9,6 +9,7 @@ import { text } from 'payload/shared'
 
 import { applyRevalidation } from '../lib/cal/revalidate'
 import { PROFILE_LIMITS, SOCIAL_PLATFORMS } from '../lib/readerProfile'
+import { log } from '../lib/log'
 import { usernameKey } from '../lib/username'
 
 import { anyOf } from './access/anyOf'
@@ -45,7 +46,7 @@ const refreshPublicProfile: CollectionAfterChangeHook = ({ doc, previousDoc, ope
   try {
     applyRevalidation({ paths: [{ path: '/post/[slug]', type: 'page' }], tags: ['comments'] })
   } catch (error) {
-    console.error(`[readers] profile revalidation failed: ${error instanceof Error ? error.message : 'unknown error'}`)
+    log.error('readers', 'profile revalidation failed', error, { reader: doc?.id })
   }
   return doc
 }

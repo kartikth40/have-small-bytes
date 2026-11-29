@@ -15,6 +15,8 @@
  */
 import 'server-only'
 
+import { log } from '../log'
+
 export const REDIRECT_REFRESH_MS = 60_000
 const MAX_HOPS = 5
 
@@ -125,6 +127,7 @@ export async function getRedirectMap(): Promise<Record<string, string>> {
   try {
     return (await inflight).map
   } catch (err) {
+    log.error('redirects', snapshot ? 'refresh failed, serving the previous list' : 'load failed', err)
     if (snapshot) return snapshot.map
     throw err
   }

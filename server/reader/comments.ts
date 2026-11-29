@@ -27,6 +27,7 @@ import { COMMENT_COLUMNS, getPublishedPostRef, toCommentView, type CommentRow } 
 import { getFeatures } from '@/lib/cal/features'
 import type { CommentView } from '@/lib/cal/types'
 import { config } from '@/lib/config'
+import { log } from '@/lib/log'
 import { Forbidden, HttpError } from '@/server/http'
 
 import { getPool, insertNotification, planNotification, withTransaction, type Queryable } from './notifications'
@@ -46,7 +47,7 @@ async function refreshArticle(postId: number): Promise<void> {
     if (post) revalidatePath(`/post/${post.slug}`)
     revalidateTag(`comments:${postId}`, { expire: 0 })
   } catch (error) {
-    console.error(`[comments] revalidation failed: ${error instanceof Error ? error.message : 'unknown error'}`)
+    log.error('comments', 'revalidation failed', error, { post: postId })
   }
 }
 
@@ -142,6 +143,12 @@ export async function createComment(args: CreateCommentArgs): Promise<CommentVie
     if (args.parentId !== undefined && isFkViolation(error)) throw new HttpError(400, PARENT_GONE)
     throw error
   }
+  log.info('comments', args.parentId === undefined ? 'comment posted' : 'reply posted', {
+    comment: view.id,
+    post: args.postId,
+    parent: args.parentId,
+    reader: args.readerId,
+  })
   await refreshArticle(args.postId)
   return view
 }
@@ -238,9 +245,10 @@ export async function deleteComment(readerId: number | string, id: number): Prom
     })
   } catch (error) {
     if (error instanceof HttpError) throw error
-    console.error(`[comments] delete failed: ${error instanceof Error ? error.message : 'unknown error'}`)
+    log.error('comments', 'delete failed', error, { comment: id, reader: readerId })
     throw new HttpError(500, 'deletion failed')
   }
+  log.info('comments', 'comment deleted', { comment: id, post: postId, reader: readerId, mode: result.deleted, parent_removed: result.parentRemoved })
   await refreshArticle(postId)
   return result
 }

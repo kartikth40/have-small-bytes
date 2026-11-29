@@ -7,6 +7,7 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 
 import { hash } from '@/lib/auth/password'
+import { emailTag, log } from '@/lib/log'
 import { HttpError } from '@/server/http'
 import type { SignUpInput } from '@/server/schemas'
 
@@ -30,7 +31,10 @@ async function emailExists(email: string): Promise<boolean> {
 /** Creates a Reader. Throws `HttpError(409)` when the email is already registered. */
 export async function signUpReader(input: SignUpInput): Promise<{ readerId: number }> {
   await assertUsernameAvailable(input.displayName)
-  if (await emailExists(input.email)) throw new HttpError(409, EMAIL_TAKEN_MESSAGE)
+  if (await emailExists(input.email)) {
+    log.info('signup', 'email already registered', { to: emailTag(input.email) })
+    throw new HttpError(409, EMAIL_TAKEN_MESSAGE)
+  }
 
   const passwordHash = await hash(input.password)
   const payload = await getPayload({ config })
@@ -50,6 +54,7 @@ export async function signUpReader(input: SignUpInput): Promise<{ readerId: numb
       context: { system: true },
     })
     rememberUsername(input.displayName, created.id)
+    log.info('signup', 'reader created', { reader: created.id })
     return { readerId: Number(created.id) }
   } catch (error) {
     // A concurrent sign-up with the same username or email loses on the unique index.

@@ -7,6 +7,7 @@ import 'server-only'
 import { createHash } from 'node:crypto'
 
 import { config } from '@/lib/config'
+import { log } from '@/lib/log'
 
 export type EmailMessage = { to: string; subject: string; text: string }
 
@@ -59,6 +60,15 @@ export async function sendEmail(message: EmailMessage, options: SendEmailOptions
     if (!response.ok) {
       throw new EmailError(`resend responded with status ${response.status} for to#${tag}`)
     }
+    // Success line with Resend's message id, to match against Resend → Emails. No address or body.
+    let id = 'unknown'
+    try {
+      const body = (await response.json()) as { id?: unknown }
+      if (typeof body.id === 'string') id = body.id
+    } catch {
+      // Body unreadable: the send still succeeded.
+    }
+    log.info('email', 'sent', { to: tag, resend_id: id })
   } catch (error) {
     if (error instanceof EmailError) throw error
     const reason = error instanceof Error && error.name === 'AbortError' ? 'timed out' : 'request failed'

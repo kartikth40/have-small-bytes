@@ -21,7 +21,14 @@
     "seed": "payload run scripts/seed.ts --use-swc",
     "seed:demo": "payload run scripts/seed-demo.ts --use-swc",
     "seed:showcase": "payload run scripts/seed-showcase.ts --use-swc",
-    "vps": "ssh kt-vps"
+    "vps": "ssh kt-vps",
+    "logs": "bash scripts/vps-logs.sh app",
+    "logs:err": "bash scripts/vps-logs.sh err",
+    "logs:follow": "bash scripts/vps-logs.sh follow",
+    "logs:grep": "bash scripts/vps-logs.sh grep",
+    "logs:nginx": "bash scripts/vps-logs.sh nginx",
+    "logs:jobs": "bash scripts/vps-logs.sh jobs",
+    "logs:status": "bash scripts/vps-logs.sh status"
   },
   "dependencies": {
     "@faceless-ui/modal": "3.0.0",

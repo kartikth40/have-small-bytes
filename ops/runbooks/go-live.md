@@ -40,7 +40,7 @@ Start the timer when the health check passes. For the full 15 minutes all of the
 ```bash
 sudo -iu hsb pm2 list                                   # hsb-web status online (check every minute)
 sudo -iu hsb pm2 jlist | grep -o '"restart_time":[0-9]*'   # restart count stays 0 (value at deploy start is the reference)
-grep -i 'error' /opt/hsb/shared/logs/hsb-web.err.log | tail -20   # no ERROR entries related to the change
+grep -i 'error' /opt/hsb/shared/logs/hsb-web.err*.log | tail -20   # no ERROR entries related to the change
 curl -fsS -m 10 https://blog.kartikthakur.dev/api/health          # keep answering 200
 ```
 A shell loop that checks once a minute is fine: `for i in $(seq 15); do sudo -iu hsb pm2 list --no-color | grep hsb-web; sleep 60; done`.

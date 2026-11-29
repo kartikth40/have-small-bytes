@@ -10,6 +10,7 @@ import { dummyHashOtp, generateOtp, hashOtp, otpExpiresAtMs } from '@/lib/auth/o
 import { BRAND } from '@/lib/brand'
 import { getSql } from '@/lib/cal/sql'
 import { config } from '@/lib/config'
+import { emailTag, log } from '@/lib/log'
 import { sendEmail } from '@/server/email'
 
 export const FORGOT_RESPONSE = { message: 'If the address is registered, a code has been sent.' } as const
@@ -22,6 +23,8 @@ export async function requestPasswordReset(emailInput: string): Promise<void> {
 
   if (!reader) {
     dummyHashOtp()
+    // The client gets the same 202 either way; the log says why no email went out.
+    log.info('forgot', 'no account for address, nothing sent', { to: emailTag(email) })
     return
   }
 
@@ -33,6 +36,7 @@ export async function requestPasswordReset(emailInput: string): Promise<void> {
     [reader.id, hashOtp(email, otp), expiresAt],
   )
 
+  log.info('forgot', 'reset code issued', { reader: reader.id, to: emailTag(email) })
   // Not awaited, so response time does not depend on the email provider. Errors are logged
   // without the address or the code.
   void sendEmail({
@@ -43,7 +47,6 @@ export async function requestPasswordReset(emailInput: string): Promise<void> {
       `It expires in ${config.otpTtlMinutes} minutes and can be used once. ` +
       `If you did not request it, you can ignore this email.`,
   }).catch((error: unknown) => {
-    const message = error instanceof Error ? error.message : 'unknown error'
-    console.error(`[forgot] email send failed: ${message}`)
+    log.error('forgot', 'email send failed', error, { reader: reader.id })
   })
 }

@@ -12,6 +12,7 @@
 import type { Payload } from 'payload'
 
 import { config } from './config'
+import { log } from './log'
 
 export type Features = {
   readers: boolean
@@ -63,7 +64,9 @@ export async function resolveFeatures(payload: Payload): Promise<Features> {
       features?: FeatureSwitches | null
     }
     value = combineFeatures(doc.features)
-  } catch {
+  } catch (error) {
+    // Logged at most every 30 s (the memo below), so a database outage does not flood the log.
+    log.error('features', 'site settings unreadable, using defaults', error)
     value = combineFeatures(null)
   }
   memo = { at: Date.now(), value }

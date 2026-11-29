@@ -10,6 +10,7 @@ import 'server-only'
 import { hash } from '@/lib/auth/password'
 import { hashOtp, isOtpValid } from '@/lib/auth/otp'
 import { getSql } from '@/lib/cal/sql'
+import { emailTag, log } from '@/lib/log'
 import { HttpError } from '@/server/http'
 import type { ResetInput } from '@/server/schemas'
 
@@ -45,6 +46,11 @@ export async function resetPassword(input: ResetInput): Promise<void> {
   if (!reader || !valid) {
     if (reader && reader.otp_hash) {
       await sql.query('UPDATE readers SET otp_attempts = COALESCE(otp_attempts, 0) + 1 WHERE id = $1', [reader.id])
+      log.warn('reset', 'wrong or expired code', { reader: reader.id, attempt: Number(reader.otp_attempts ?? 0) + 1 })
+    } else if (reader) {
+      log.info('reset', 'no active code', { reader: reader.id })
+    } else {
+      log.info('reset', 'no account for address', { to: emailTag(email) })
     }
     throw new HttpError(400, RESET_FAILED_MESSAGE)
   }
@@ -59,5 +65,9 @@ export async function resetPassword(input: ResetInput): Promise<void> {
     [reader.id, passwordHash, reader.otp_hash],
   )
   // Another request consumed the code first.
-  if (updated.rows.length === 0) throw new HttpError(400, RESET_FAILED_MESSAGE)
+  if (updated.rows.length === 0) {
+    log.info('reset', 'code already used', { reader: reader.id })
+    throw new HttpError(400, RESET_FAILED_MESSAGE)
+  }
+  log.info('reset', 'password changed', { reader: reader.id })
 }

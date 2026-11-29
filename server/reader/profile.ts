@@ -12,6 +12,7 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 
 import { SOCIAL_PLATFORMS, type SocialLinks } from '@/lib/readerProfile'
+import { log } from '@/lib/log'
 import { HttpError } from '@/server/http'
 import type { ProfileUpdateInput } from '@/server/schemas'
 
@@ -101,6 +102,7 @@ export async function updateOwnProfile(readerId: number | string, input: Profile
       context: { readerId },
     })
     if (input.displayName !== undefined) rememberUsername(input.displayName, readerId)
+    log.info('profile', 'updated', { reader: readerId, fields: Object.keys(data).join(',') })
   } catch (error) {
     // Someone took the name between the check and the write: the unique index decides.
     if (isUsernameUniqueViolation(error)) throw usernameConflict()
