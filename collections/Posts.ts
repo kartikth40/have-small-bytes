@@ -22,6 +22,7 @@ import {
 
 import { isEditor, isEditorField } from './access/isEditor'
 import { publishedOnly } from './access/publishedOnly'
+import { deletePostDependents } from './hooks/deletePostDependents'
 import { maintainMediaRefs } from './hooks/mediaRefs'
 import { publishChecklist } from './hooks/publishChecklist'
 import { redirectOnSlugChange, setFirstPublishedAt } from './hooks/redirectOnSlugChange'
@@ -185,6 +186,8 @@ export const Posts: CollectionConfig = {
     beforeChange: [computeContentFields, maintainMediaRefs, publishChecklist, setPublishedAt, setFirstPublishedAt],
     // Revalidation runs after the redirect hook so a slug change has its redirect row first.
     afterChange: [redirectOnSlugChange('/post'), revalidation.afterChange],
+    // Comments, likes, counters and notifications of the post go with it (see the hook).
+    beforeDelete: [deletePostDependents],
     afterDelete: [revalidation.afterDelete],
   },
   fields: [
