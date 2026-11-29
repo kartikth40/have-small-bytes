@@ -4,12 +4,13 @@
  */
 import 'server-only'
 
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 
 import { config } from '@/lib/config'
 import { log } from '@/lib/log'
 
-export type EmailMessage = { to: string; subject: string; text: string }
+/** `text` is always sent; `html` (optional) is the rich version of the same content. */
+export type EmailMessage = { to: string; subject: string; text: string; html?: string }
 
 export type SendEmailOptions = {
   fetchImpl?: typeof fetch
@@ -54,7 +55,15 @@ export async function sendEmail(message: EmailMessage, options: SendEmailOptions
     const response = await doFetch(RESEND_URL, {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from, to: [message.to], subject: message.subject, text: message.text }),
+      body: JSON.stringify({
+        from,
+        to: [message.to],
+        subject: message.subject,
+        text: message.text,
+        ...(message.html ? { html: message.html } : {}),
+        // A unique id per message stops Gmail from folding repeated codes into one thread.
+        headers: { 'X-Entity-Ref-ID': randomUUID() },
+      }),
       signal: controller.signal,
     })
     if (!response.ok) {
