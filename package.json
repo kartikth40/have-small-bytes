@@ -39,7 +39,7 @@
     "@payloadcms/richtext-lexical": "3.94.1",
     "@swc-node/register": "1.12.1",
     "bcryptjs": "3.0.3",
-    "graphql": "16.8.1",
+    "graphql": "17.1.0",
     "next": "16.4.6",
     "next-auth": "4.24.15",
     "payload": "3.94.1",
