@@ -35,7 +35,7 @@
     "@faceless-ui/scroll-info": "2.0.0",
     "@payloadcms/db-postgres": "3.94.1",
     "@payloadcms/live-preview-react": "3.94.1",
-    "@payloadcms/next": "3.94.1",
+    "@payloadcms/next": "3.94.2",
     "@payloadcms/richtext-lexical": "3.94.1",
     "@swc-node/register": "1.12.1",
     "bcryptjs": "3.0.3",
