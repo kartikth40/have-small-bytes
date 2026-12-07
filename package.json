@@ -53,16 +53,16 @@
   },
   "devDependencies": {
     "@types/node": "24.19.2",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "encoding": "^0.1.13",
-    "eslint": "10.15.0",
-    "eslint-config-next": "16.4.6",
+    "encoding": "^0.1.14",
+    "eslint": "10.16.0",
+    "eslint-config-next": "16.5.0",
     "fast-check": "4.11.0",
     "fast-xml-parser": "5.12.1",
     "sass": "1.108.2",
     "typescript": "5.9.3",
-    "vitest": "5.1.1"
+    "vitest": "5.1.2"
   },
   "type": "module",
   "overrides": {
